@@ -68,19 +68,19 @@ function Write-Step {
 function Write-Success {
     param([string]$Message)
 
-    Write-ColoredOutput "âœ... $Message" $Green
+    Write-ColoredOutput "[OK] $Message" $Green
 }
 
 function Write-Warning {
     param([string]$Message)
 
-    Write-ColoredOutput "âš ï¸  $Message" $Yellow
+    Write-ColoredOutput "[!]  $Message" $Yellow
 }
 
 function Write-Error {
     param([string]$Message)
 
-    Write-ColoredOutput "âŒ $Message" $Red
+    Write-ColoredOutput "[X] $Message" $Red
 }
 
 function Test-Prerequisites {
@@ -323,10 +323,10 @@ function Main {
     # Show banner
     Write-ColoredOutput @"
 
-â•"â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•-
-â•'                 HandBrake MCP - MCPB Builder                 â•'
-â•'                   Professional Video Transcoding             â•'
-â•šâ•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
++==============================================================+
+|                 HandBrake MCP - MCPB Builder                 +'
+|                   Professional Video Transcoding             +'
++==============================================================+
 
 "@ $Cyan
 
@@ -364,15 +364,15 @@ function Main {
     # Show success message
     Write-ColoredOutput @"
 
-â•"â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•-
-â•'                      BUILD COMPLETE!                        â•'
-â•šâ•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
++==============================================================+
+|                      BUILD COMPLETE!                        +'
++==============================================================+
 
 Package: $($packagePath.Name)
 Location: $($packagePath.FullName)
 Size: $([math]::Round($packagePath.Length / 1MB, 2)) MB
 
-ðŸŽ¯ Ready for distribution!
+ Ready for distribution!
 
 Next steps:
 1. Test installation: Drag package to Claude Desktop
@@ -380,7 +380,7 @@ Next steps:
 3. Test video transcoding tools
 4. Share with users or publish to registry
 
-ðŸ"¦ Happy transcoding!
+ Happy transcoding!
 
 "@ $Green
 }
