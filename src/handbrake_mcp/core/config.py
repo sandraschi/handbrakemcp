@@ -1,7 +1,9 @@
+import json
 from pathlib import Path
+from typing import Annotated
 
 from pydantic import Field, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -26,17 +28,24 @@ class Settings(BaseSettings):
     )
     default_preset: str = "Fast 1080p30"
 
-    # Watch folder configuration
-    watch_folders: list[Path] = Field(default_factory=list)
+    # Watch folder configuration.
+    # List fields are NoDecode: pydantic-settings would otherwise JSON-decode the
+    # env value before any validator runs, and the .mcpb passes comma strings and
+    # "" (empty user_config), which crashed Settings() at import.
+    watch_folders: Annotated[list[Path], NoDecode] = Field(default_factory=list)
     processed_folder: Path | None = None
     delete_original_after_processing: bool = False
-    file_patterns: list[str] = Field(default_factory=lambda: ["*.mp4", "*.mkv", "*.avi", "*.mov", "*.m4v"])
+    file_patterns: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["*.mp4", "*.mkv", "*.avi", "*.mov", "*.m4v"]
+    )
 
     # Notification configuration
     webhook_url: str | None = None
-    webhook_events: list[str] = Field(default_factory=lambda: ["job_started", "job_completed", "job_failed"])
+    webhook_events: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["job_started", "job_completed", "job_failed"]
+    )
     email_notifications: bool = False
-    email_recipients: list[str] = Field(default_factory=list)
+    email_recipients: Annotated[list[str], NoDecode] = Field(default_factory=list)
     email_sender: str | None = None
 
     # SMTP configuration for email notifications
@@ -53,20 +62,15 @@ class Settings(BaseSettings):
         env_prefix="",  # Allow environment variables without prefix
     )
 
-    @field_validator("watch_folders", mode="before")
+    @field_validator("watch_folders", "file_patterns", "webhook_events", "email_recipients", mode="before")
     @classmethod
-    def parse_watch_folders(cls, v):
-        """Parse watch folders from comma-separated string."""
+    def parse_list(cls, v):
+        """Accept a JSON list, a comma-separated string, or "" (empty) from the environment."""
         if isinstance(v, str):
-            return [Path(folder.strip()) for folder in v.split(",") if folder.strip()]
-        return v or []
-
-    @field_validator("webhook_events", mode="before")
-    @classmethod
-    def parse_webhook_events(cls, v):
-        """Parse webhook events from comma-separated string."""
-        if isinstance(v, str):
-            return [event.strip() for event in v.split(",") if event.strip()]
+            s = v.strip()
+            if s.startswith("["):
+                return json.loads(s)
+            return [item.strip() for item in s.split(",") if item.strip()]
         return v or []
 
     @field_validator("log_level")
