@@ -122,4 +122,7 @@ dev = [
     "pytest>=6.0",
     "pytest-asyncio>=0.15.0",
     "pytest-cov>=4.0",
+    "pywinauto>=0.6.9",
+    "pytesseract>=0.3.13",
+    "pillow>=13.0.0",
 ]

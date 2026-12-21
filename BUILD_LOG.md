@@ -1,0 +1,54 @@
+# BUILD_LOG.md - handbrake-mcp NSIS Build Records
+
+## Build 2026-12-21 (v1.2.0)
+
+**Status:** Built and smoke-tested. Artifacts: `dist/handbrake-mcp-1.2.0-setup.exe`
+(29.6 MB, sha256 `83fc0b8ab12a9698fdfb7bb4611ec2e9f4cfe5e62c2e001787f056a7bd115a89`),
+`dist/handbrake-mcp-v1.2.0.mcpb` / `handbrake-mcp.mcpb` (72 KB), `dist/install.ps1`.
+First installer since 0.1.0 (2026-08-26).
+
+### Pre-build audit (TAURI_PRODUCTION_PITFALLS A-J) - gaps fixed
+- A: the installed app spawned its backend on the dev port 10875. Now 11274
+  (WEBAPP_PORTS `handbrake-mcp-native`); build.ps1 checks backend.rs, the CSP and the
+  baked `VITE_API_BASE` agree.
+- B: `csp: null`; explicit CSP with `connect-src` 11274. FleetCard used a relative
+  `/api` fetch.
+- D: `run_server.py` put `src/` on `sys.path` even when frozen; added eager
+  `_datetime` / `_strptime` / `mcp.types` and the BUG-108 devnull guard.
+- E: the spec did not ship `skills/` (chat, `skill://` and `advanced_help` would have
+  been empty); the skill now lives in the package. Fleet hiddenimports added.
+- F: `free_port` killed `handbrake-mcp-native` (the app itself) and any PID on the
+  port; now only the backend image. Backend output went to null, now to
+  `backend-spawn.log`.
+- G: backend killed and reaped on `ExitRequested` as well as `Exit`.
+- H: frozen smoke was "alive for 5 s"; now `/health`, `/api/skills` (skill must be
+  present) and a stdio handshake. BUG-104 tree kill. Output renamed to the contract name.
+- I: hooks use `nsis_tauri_utils::KillProcessCurrentUser`.
+- `native/tauri.conf.json` and `native/capabilities/` were never in git (a `*.json`
+  ignore rule): a clean clone could not build the installer. Un-ignored and committed.
+
+### Failures during the build and their fixes
+1. `just build-native` failed before doing anything: the justfile redefined
+   `mcpb-pack`, which the imported `fleet.just` already defines, so no recipe parsed.
+   Removed the duplicate.
+2. First CUA run: 10/12, `pywinauto` was not in the venv, so every GUI phase was
+   skipped and the backend-receipt check saw 0 pages. Added `pywinauto`,
+   `pytesseract`, `pillow` as dev dependencies.
+
+### Verification
+- Frozen backend: `/health` ok, `/api/skills` lists `handbrake-expert`, stdio handshake
+  `HandBrake MCP 1.2.0, 17 tools`.
+- CUA smoke v18 on the exact installer: 12/12 phases, pywinauto ran, 9 pages clicked
+  (Overview, Tools, Status, Transcode, Chat, Help, Fleet Navigation, Settings,
+  Logging), backend received 31 requests during the click-through, diagnostics report
+  1.2.0 with 17 tools, clean uninstall. Result in `cua-reports/cua-result.json`.
+- `.mcpb`: fleet pack checks (import isolation, AST, pollution, launch) pass; from a
+  clean unpacked copy `uv run` builds the env and the stdio handshake returns
+  `handbrake-mcp 1.2.0, 16 tools`.
+- PyInstaller warnings (not failures): `key_value.aio.stores.vault` submodules skipped
+  (optional extra), `tzdata` and `pycparser` tables not found.
+
+### Not covered
+- HandBrakeCLI on this machine is 1.11.2 (winget has no 1.12 CLI yet), so the 1.12
+  filters were tested only through option validation, not a real 1.12 encode.
+- The installer is not code-signed.
