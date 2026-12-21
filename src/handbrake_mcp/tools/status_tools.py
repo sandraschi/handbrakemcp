@@ -1,13 +1,13 @@
 """Status and system monitoring tools for HandBrake MCP server.
 
 This module contains system status and monitoring tools:
-- get_system_status: Comprehensive system status with tools, configuration, and resources
+- get_system_status: versions, tools by category, configuration, resources
+- show_status_card: the same as a Prefab card
 """
 
 from handbrake_mcp.core.config import settings
 
 from .help_tools import get_tool_categories
-from .utility_tools import get_all_tool_documentation
 
 # Import MCP instance for decorator registration
 # This will be set by the registration system
@@ -54,146 +54,74 @@ def register_pending_tools():
 
 @tool(
     name="system_status",
-    description="Get comprehensive system status including tools, configuration, and resources",
+    description="Server and HandBrakeCLI versions, tools by category, configuration and host resources",
     tags={"status", "system", "monitoring", "health"},
+    annotations={"readOnlyHint": True, "openWorldHint": False},
 )
-def get_system_status() -> str:
-    """
-    Get comprehensive system status including tools, configuration, and resources.
+async def get_system_status() -> str:
+    """Server status as text: versions, tools, configuration, resources, jobs.
 
     ## Return Format
-    Formatted multi-section status `str` (server info, tools, categories, config, resources, quick help).
+    Markdown text with sections Server, HandBrakeCLI, Tools, Configuration, Resources.
 
     ## Examples
-    `get_system_status()` → `"HANDBRAKE MCP SERVER STATUS\n..."`.
-
-    This function provides a complete overview of the HandBrake MCP server's current
-    state, including registered tools, system configuration, resource utilization,
-    and operational status. Essential for monitoring, diagnostics, and system administration.
-
-    Parameters:
-        None: This function performs comprehensive system analysis automatically
-
-    Returns:
-        Formatted status string containing multiple sections:
-            - Server information (status, version, platform)
-            - Tool inventory (count and basic descriptions)
-            - Category breakdown (tool organization)
-            - Configuration settings (presets, limits, logging)
-            - Resource utilization (CPU, memory, disk)
-            - Quick help commands (for user guidance)
-
-    Usage:
-        Use this function for system monitoring, diagnostics, and status reporting.
-        Provides a comprehensive snapshot of the server's operational state.
-
-        Common scenarios:
-        - System health monitoring and alerting
-        - Capacity planning and resource assessment
-        - Integration testing and validation
-        - Troubleshooting and diagnostics
-        - User support and system documentation
-
-    Examples:
-        Basic system status check:
-            status = get_system_status()
-            print(status)
-            # Returns: Comprehensive formatted status report
-
-        Status parsing for monitoring:
-            status_text = get_system_status()
-            # Parse for specific metrics
-            if "[RUNNING]" in status_text:
-                print("System is operational")
-            if "TOOLS:" in status_text:
-                # Extract tool count
-                pass
-
-        Automated health monitoring:
-            import time
-            while True:
-                status = get_system_status()
-                if "error" in status.lower():
-                    alert_admin("System error detected")
-                time.sleep(300)  # Check every 5 minutes
-
-        Resource monitoring:
-            status = get_system_status()
-            lines = status.split('\n')
-            for line in lines:
-                if 'CPU Usage:' in line:
-                    cpu_usage = line.split(':')[1].strip()
-                    print(f"Current CPU usage: {cpu_usage}")
-                elif 'Memory Usage:' in line:
-                    mem_usage = line.split(':')[1].strip()
-                    print(f"Current memory usage: {mem_usage}")
-
-    Raises:
-        RuntimeError: If system components are unavailable
-        ImportError: If required monitoring libraries are missing
+    `system_status()` -> "# HandBrake MCP 1.2.0 ... HandBrakeCLI 1.12.0 ... 16 tools ...".
 
     Notes:
-        - Status information is gathered in real-time
-        - Resource metrics use system monitoring libraries
-        - Tool information reflects current registration state
-        - Configuration shows active settings from config system
-        - Function is safe to call frequently for monitoring
-        - Results include both static and dynamic information
-
-    See Also:
-        - get_provider_status: For detailed system health information
-        - get_multilevel_help: For comprehensive tool documentation
-        - get_tool_categories: For programmatic category access
-        - get_advanced_help: For troubleshooting and performance guidance
+     - The 1.12 filters need HandBrakeCLI 1.12; the CLI is a separate install from the GUI.
+     - Encodes are refused while host memory is above 85%.
     """
-    lines = []
-    lines.append("  HANDBRAKE MCP SERVER STATUS")
-    lines.append("=" * 50)
+    import platform
 
-    # Server information
-    lines.append("\n[INFO] SERVER INFO:")
-    lines.append("  - Status: [RUNNING] Running")
-    lines.append(f"  - Version: {__import__('sys').version}")
-    lines.append(f"  - Platform: {__import__('platform').platform()}")
-    lines.append("")
-
-    # Tool information
-    docs = get_all_tool_documentation()
-    lines.append(f"[TOOLS]  TOOLS: {len(docs)} registered")
-    for tool_name, doc in docs.items():
-        lines.append(f"  - {tool_name}: {doc.get_basic_description()}")
-    lines.append("")
-
-    # Categories
-    categories = get_tool_categories()
-    lines.append(f"📂 CATEGORIES: {len(categories)}")
-    for category, tools in categories.items():
-        lines.append(f"  - {category}: {len(tools)} tools")
-    lines.append("")
-
-    # Configuration
-    lines.append("[CONFIG]  CONFIGURATION:")
-    lines.append(f"  - Default Preset: {settings.default_preset}")
-    lines.append(f"  - Log Level: {settings.log_level}")
-    lines.append(f"  - Max Concurrent Jobs: {getattr(settings, 'max_concurrent_jobs', 'Unknown')}")
-    lines.append("")
-
-    # Resources
-    lines.append("💾 RESOURCES:")
     import psutil
 
-    lines.append(f"  - CPU Usage: {psutil.cpu_percent()}%")
-    lines.append(f"  - Memory Usage: {psutil.virtual_memory().percent}%")
-    lines.append(f"  - Disk Usage: {psutil.disk_usage('/').percent}%")
-    lines.append("")
+    from handbrake_mcp import __version__
+    from handbrake_mcp.services.handbrake import HandBrakeError, get_handbrake_service, probe_handbrake_cli
 
-    # Quick help
-    lines.append("[TIP] QUICK HELP:")
-    lines.append("  - help - Get tool-specific help")
-    lines.append("  - get_multilevel_help('detailed') - Detailed help")
-    lines.append("  - get_advanced_help('examples') - Usage examples")
-    lines.append("  - get_provider_status() - System status")
+    probe = probe_handbrake_cli()
+    cli_line = "not found (winget install HandBrake.HandBrake.CLI)"
+    jobs_line = "n/a"
+    max_jobs: object = "n/a"
+    if probe["available"]:
+        try:
+            hb = get_handbrake_service()
+            version = await hb.get_handbrake_version()
+            cli_line = f"{version} at {probe['path']}"
+            if not version.startswith("1.12") and version != "unknown":
+                cli_line += " (1.12 filters unavailable until the CLI is upgraded)"
+            jobs = list(hb.jobs.values())
+            jobs_line = f"{sum(j.status == 'processing' for j in jobs)} processing / {len(jobs)} total"
+            max_jobs = hb._max_concurrent_jobs
+        except HandBrakeError as e:
+            cli_line = f"error: {e}"
 
+    categories = await get_tool_categories()
+    mem = psutil.virtual_memory().percent
+    lines = [
+        f"# HandBrake MCP {__version__}",
+        "",
+        "## Server",
+        f"- Python {platform.python_version()} on {platform.platform()}",
+        "",
+        "## HandBrakeCLI",
+        f"- {cli_line}",
+        f"- GUI installed: {probe['gui_present']}",
+        f"- Jobs: {jobs_line}",
+        "",
+        f"## Tools ({sum(len(v) for v in categories.values())})",
+        *[f"- {c}: {', '.join(names)}" for c, names in categories.items()],
+        "",
+        "## Configuration",
+        f"- Default preset: {settings.default_preset}",
+        f"- Max concurrent jobs: {max_jobs}",
+        f"- Log level: {settings.log_level}",
+        "",
+        "## Resources",
+        f"- CPU {psutil.cpu_percent()}%, memory {mem}%{' (above the 85% encode gate)' if mem > 85 else ''}, "
+        f"disk {psutil.disk_usage('/').percent}%",
+        "",
+        'More: `multilevel_help()`, `help("scan_media")`, `advanced_help("troubleshooting")`.',
+    ]
     return "\n".join(lines)
 
 
@@ -202,7 +130,7 @@ def get_system_status() -> str:
     description="Show HandBrake MCP status as a rich Prefab card (jobs, presets, resources)",
     tags={"status", "card", "prefab", "ui"},
     app=True,
-    annotations={"readonly": True},
+    annotations={"readOnlyHint": True, "openWorldHint": False},
 )
 async def show_status_card() -> dict:
     """Show HandBrake MCP status as a rich Prefab card.
