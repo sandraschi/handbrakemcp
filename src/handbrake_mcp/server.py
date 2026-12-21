@@ -33,6 +33,8 @@ from handbrake_mcp import __version__
 from handbrake_mcp.chat_routes import register_skill_resources
 from handbrake_mcp.chat_routes import router as chat_router
 from handbrake_mcp.core.config import settings
+from handbrake_mcp.request_log import record_request
+from handbrake_mcp.request_log import router as request_log_router
 from handbrake_mcp.services.notification_service import notification_service
 from handbrake_mcp.services.processing_service import processing_service
 from handbrake_mcp.services.watch_service import watch_service
@@ -98,6 +100,7 @@ async def lifespan(mcp_instance: FastMCP):
 # Initialize FastMCP app with conversational features
 mcp = FastMCP(
     "HandBrake MCP",
+    version=__version__,
     lifespan=lifespan,
     instructions="""You are HandBrake MCP, an automation server for video transcoding on Windows.
 
@@ -182,6 +185,10 @@ handbrake_mcp.tools.scan_tools.register_pending_tools()
 # Bundled skills as skill:// resources, plus the webapp chat/skills backend.
 register_skill_resources(mcp)
 app.include_router(chat_router)
+
+# Backend-receipt oracle for the installer CUA smoke test.
+app.middleware("http")(record_request)
+app.include_router(request_log_router)
 
 # =============================================================================
 # SOTA 3.2 FEATURES: SAMPLING & PROMPTS

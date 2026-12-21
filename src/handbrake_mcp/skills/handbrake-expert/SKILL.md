@@ -74,7 +74,7 @@ Common keys: `encoder`, `quality` (RF), `vb`, `encoder-preset`,
 s = await scan_media("/videos/movie.mkv")
 v = s["titles"][0]["video"]
 opts = {"encoder": "x265_10bit", "quality": 22}
-if v["hdr"]:                      # "PQ (HDR10)" or "HLG": keep it, use a 10-bit encoder
+if v["hdr"]:  # "PQ (HDR10)" or "HLG": keep it, use a 10-bit encoder
     opts["encoder"] = "nvenc_h265_10bit"
 if v["interlace_detected"]:
     opts["bwdif"] = True
@@ -89,7 +89,7 @@ r = await transcode_video("/videos/movie.mkv", "/videos/movie.mp4", "H.265 MKV 2
 ```python
 r = await transcode_video("/videos/in.mp4", "/videos/out.mkv", preset="Fast 1080p30")
 # poll every 5-30 s until terminal
-s = await get_job_status(r.job_id)   # queued -> processing -> completed
+s = await get_job_status(r.job_id)  # queued -> processing -> completed
 ```
 
 Progress is a real 0-100 value parsed from `--json` output; very short
@@ -101,26 +101,33 @@ encodes may jump straight to 100.
 jobs = [{"input_path": str(p), "output_path": str(p.with_suffix(".mkv"))} for p in Path("/watch").glob("*.mp4")]
 results = await batch_transcode(jobs, default_preset="Fast 1080p30")
 failed = [x for x in results if x.status == "failed"]
-for x in results: await get_job_status(x.job_id)   # final states for the report
+for x in results:
+    await get_job_status(x.job_id)  # final states for the report
 ```
 
 ### Workflow 3: stuck or unwanted job
 
 ```python
 s = await get_job_status("job_12345")
-if s.status in ("queued", "processing"): await cancel_job("job_12345")
+if s.status in ("queued", "processing"):
+    await cancel_job("job_12345")
 ```
 
 ### Workflow 4: fix the audio of a film (1.12+)
 
 ```python
-await transcode_video(src, dst, "HQ 1080p30 Surround", {
-    "mixdown": "stereo",
-    "dialoguenhance": True,          # louder speech
-    "acompressor": "moderate",       # tame explosions
-    "acompressor-tune": "voice",
-    "loudnorm": True,                # EBU R128, -24 LUFS
-})
+await transcode_video(
+    src,
+    dst,
+    "HQ 1080p30 Surround",
+    {
+        "mixdown": "stereo",
+        "dialoguenhance": True,  # louder speech
+        "acompressor": "moderate",  # tame explosions
+        "acompressor-tune": "voice",
+        "loudnorm": True,  # EBU R128, -24 LUFS
+    },
+)
 ```
 
 Audio filter values are per audio track, comma-separated; an empty entry

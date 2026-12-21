@@ -60,7 +60,7 @@ def set_mcp_instance(mcp: FastMCP):
         # In a real SOTA implementation, the agent would then loop through the plan
         # and execute the tools. For this v13.1 upgrade, we demonstrate the capability.
 
-        return f"### Agentic Plan for: {goal}\n\n{plan_text}\n\n*Execute the transcodes via handbrake_ops as per the plan.*"
+        return f"### Agentic Plan for: {goal}\n\n{plan_text}\n\n*Execute the plan with scan_media, then transcode_video or batch_transcode.*"
 
     @mcp.tool()
     async def handbrake_optimize_library(
