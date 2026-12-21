@@ -1,4 +1,19 @@
 
+## [1.2.1] - 2026-12-21
+
+Fixes the Claude Desktop extension, which did not start in 1.2.0.
+
+### Fixed
+- **`.mcpb` crashed at startup** with `SettingsError: error parsing value for field
+  "file_patterns"`. The bundle passes `FILE_PATTERNS` as a comma-separated string and
+  empty strings for unset settings, and pydantic-settings tried to read list settings
+  as JSON. List settings (`WATCH_FOLDERS`, `FILE_PATTERNS`, `WEBHOOK_EVENTS`,
+  `EMAIL_RECIPIENTS`) now accept a JSON list, a comma-separated string or an empty value.
+  The desktop app and the `uv` stdio config were not affected.
+- The release is now checked by the fleet pack's clean-environment launch (BUG-110):
+  the bundle is started exactly as Claude Desktop starts it, without the developer's
+  environment, and must answer an MCP handshake.
+
 ## [1.2.0] - 2026-12-21
 
 HandBrake 1.12 support, source inspection, working help, chat, and the first release

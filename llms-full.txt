@@ -2,7 +2,7 @@
 
 > [!IMPORTANT]
 > This is a machine-readable summary of the HandBrake MCP repository for LLM context.
-> **Version**: 1.2.0 (Industrial SOTA)
+> **Version**: 1.2.1 (Industrial SOTA)
 > **Endpoint**: `handbrake_mcp.server` (HTTP + stdio), `handbrake_mcp.stdio_main` (stdio / .mcpb)
 
 ## 🧠 System Architecture

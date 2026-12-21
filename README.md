@@ -20,11 +20,11 @@
 
 A **production-ready**, **FastMCP 3.4-compliant** server for professional video transcoding using HandBrakeCLI. Features an **Industrial SOTA Dashboard (v13.1)**, enterprise-grade CI/CD, and robust 127.0.0.1 networking for maximum stability.
 
-## Download (1.2.0)
+## Download (1.2.1)
 
 From [Releases](https://github.com/sandraschi/handbrakemcp/releases/latest):
 
-- **Windows desktop app**: `handbrake-mcp-1.2.0-setup.exe`. Dashboard, chat and the MCP
+- **Windows desktop app**: `handbrake-mcp-1.2.1-setup.exe`. Dashboard, chat and the MCP
   backend in one per-user install. The installer is **not code-signed**: Windows
   SmartScreen shows a warning, choose *More info* > *Run anyway*. The installed app
   serves on `127.0.0.1:11274`, so it runs beside a dev checkout on 10875.
@@ -32,7 +32,7 @@ From [Releases](https://github.com/sandraschi/handbrakemcp/releases/latest):
   ```powershell
   irm https://github.com/sandraschi/handbrakemcp/releases/latest/download/install.ps1 | iex
   ```
-  or open `handbrake-mcp-1.2.0.mcpb`. Quit Claude Desktop from the tray and restart it afterwards.
+  or open `handbrake-mcp-1.2.1.mcpb`. Quit Claude Desktop from the tray and restart it afterwards.
 - **Any other MCP client** (Cursor, VS Code, Claude Code): see
   [Claude Desktop Integration](#3-claude-desktop-integration) for the `uv` stdio config.
 
@@ -53,6 +53,11 @@ server knows the 1.12 option set:
 **The GUI and the CLI update separately.** Upgrading the HandBrake app does not upgrade
 `HandBrakeCLI`. When the winget package `HandBrake.HandBrake.CLI` reaches 1.12, run
 `winget upgrade HandBrake.HandBrake.CLI`. Until then, everything except the 1.12 filters works on 1.11.
+
+### What's new in 1.2.1
+
+- The Claude Desktop extension starts again: 1.2.0's `.mcpb` crashed at startup on its
+  own default settings. If you installed the 1.2.0 extension, install 1.2.1 over it.
 
 ### What's new in 1.2.0
 
