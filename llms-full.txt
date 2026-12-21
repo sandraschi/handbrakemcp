@@ -2,49 +2,62 @@
 
 > [!IMPORTANT]
 > This is a machine-readable summary of the HandBrake MCP repository for LLM context.
-> **Version**: 1.1.1 (Industrial SOTA)
-> **Endpoint**: `handbrake_mcp.server`
+> **Version**: 1.2.0 (Industrial SOTA)
+> **Endpoint**: `handbrake_mcp.server` (HTTP + stdio), `handbrake_mcp.stdio_main` (stdio / .mcpb)
 
 ## 🧠 System Architecture
 
-HandBrake MCP is an industrial-grade transcoding control plane built on FastMCP 3.2. It manages video processing queues via `HandBrakeCLI` and provides real-time telemetry via a FastAPI REST bridge.
+HandBrake MCP is an industrial-grade transcoding control plane built on FastMCP 3.4. It manages video processing queues via `HandBrakeCLI` (1.11 and 1.12) and provides real-time telemetry via a FastAPI REST bridge.
 
 ## 🛠️ Core Toolset
 
-### 📽️ Transcoding Ops (`handbrake_tools.py`)
-- `transcode_file`: Professional single-file transcoding.
+### 📽️ Transcoding Ops (`handbrake_tools.py`, `scan_tools.py`)
+- `scan_media`: Inspect a source before choosing settings (codec, resolution, fps, HDR10/HLG, audio and subtitle tracks), via `HandBrakeCLI --scan --json`.
+- `transcode_video`: Professional single-file transcoding. `options` are HandBrakeCLI long options without dashes, validated against the 1.12 option list (`services/cli_options.py`); 1.12-only filters (`bm3d`, `deband`, `loudnorm`, `acompressor`, ...) are refused on an older CLI.
 - `batch_transcode`: Parallel queue processing.
-- `get_media_info`: FFmpeg-powered metadata extraction.
+- `get_job_status` / `cancel_job`: Real-time progress (0-100) and cancellation.
+- `get_presets`: Discover native HandBrake presets.
 
 ### 🤖 Orchestration (`agentic_workflow.py`)
-- `agentic_workflow`: High-level goal planning (e.g., "Transcode all movies in /input to AV1").
+- `handbrake_agentic_workflow`: High-level goal planning via sampling (e.g., "Transcode all movies in /input to AV1").
+- `handbrake_optimize_library`: Sampled preset and quality strategy for a folder and target device.
 
-### 📊 Telemetry (`status_tools.py`)
-- `health_check`: CPU/RAM/GPU/PID monitoring.
-- `get_job_status`: Real-time progress with ETA and bitrate.
-- `get_presets`: Discover native HandBrake presets.
-- `handbrake_shutdown`: Orderly self-termination (MCP tool) + `POST /api/shutdown` (HTTP).
+### 📊 Telemetry (`status_tools.py`, `handbrake_tools.py`)
+- `system_status`: Server and HandBrakeCLI versions, tools by category, configuration, CPU/RAM/disk.
+- `show_status_card`: The same as a Prefab card.
+- `get_provider_status`: Provider health, CLI version, presets, active jobs.
+- `handbrake_shutdown`: Orderly self-termination (MCP tool, HTTP server only) + `POST /api/shutdown` (HTTP).
+
+### 📚 Help (`help_tools.py`)
+- `help`, `multilevel_help`, `search_tools`, `tool_categories`: built from the live tool list.
+- `advanced_help`: overview / examples / troubleshooting / performance, taken from the skill.
+- Skill: `skill://handbrake-expert/SKILL.md` (`src/handbrake_mcp/skills/handbrake-expert/SKILL.md`).
 
 ## 🖥️ Industrial Dashboard
 The frontend (`web_sota/`) is a React/TypeScript/Vite app configured for:
 - Port (Frontend): `10874`
-- API Base (Backend): `http://127.0.0.1:10875`
-- Features: PWA support, Glassmorphism UI, real-time polling via TanStack Query.
+- API Base (Backend): `http://127.0.0.1:10875` (dev); the installed desktop app uses `11274`
+- Features: PWA support, Glassmorphism UI, real-time polling via TanStack Query, Chat page (local Ollama + skill).
 
 ## 📁 Repository Structure
 - `src/handbrake_mcp/`: Core Python package.
   - `server.py`: Entry point and FastMCP instance.
+  - `stdio_main.py`: stdio entry used by the `.mcpb` bundle.
+  - `chat_routes.py`: `/api/skills`, `/api/llm/*` chat backend.
   - `core/`: Config and state management.
-  - `services/`: Watchers, processing, and notifications.
+  - `services/`: HandBrake CLI, scan parsing, option allowlist, watchers, processing, notifications.
   - `tools/`: MCP tool implementations.
+  - `skills/`: Bundled skills.
 - `web_sota/`: SOTA v13.1 industrial frontend.
+- `native/`: Tauri 2 desktop shell (NSIS installer, embedded PyInstaller backend).
+- `mcpb/`: Claude Desktop bundle manifest.
 - `docs/`: Expanded documentation (v13.1 compliant).
-- `scripts/`: Operational scripts (sync, backup, deploy).
+- `scripts/`: Operational scripts (sync, backup, deploy, pack, CUA smoke).
 
 ## 🔧 Operational Constants
-- **Default Port**: `10875` (HTTP Bridge)
+- **Default Port**: `10875` (HTTP Bridge); `11274` for the installed desktop app
 - **Primary Transport**: `stdio` (Stdlib discovery)
 - **Networking**: Enforces `127.0.0.1` to bypass Windows IPv6 loopback issues.
 
 ---
-*Index Generated: 2026-04-09*
+*Index Generated: 2026-12-21*

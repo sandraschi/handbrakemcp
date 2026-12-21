@@ -59,6 +59,12 @@ stands but every transcode fails: that one install is the whole onboarding.
   the dashboard says "HandBrake app found, but the CLI engine is missing", that
   is exactly your situation: install the CLI *alongside* the app
   (`winget install -e --id HandBrake.HandBrake.CLI`). The two coexist fine.
+- **The GUI and the CLI update separately.** Upgrading the HandBrake app to 1.12
+  leaves `HandBrakeCLI` on its old version. Run
+  `winget upgrade -e --id HandBrake.HandBrake.CLI` once the CLI package has the
+  new release (on 2026-12-21 winget still offered 1.11.2). On 1.11 everything
+  works except the 1.12 filters (`bm3d`, `deband`, audio filters), which are
+  refused with a version message; `system_status` shows the CLI version.
 - **New terminal required.** The #1 failure: installing HandBrakeCLI and
   testing in the *same* shell. The `HandBrakeCLI` alias does not exist there.
   Open a fresh terminal (same reason the service checks PATH at startup).

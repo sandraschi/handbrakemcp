@@ -1,21 +1,25 @@
 # handbrake-mcp
 
-MCP server for professional video transcoding via HandBrakeCLI. Batch processing, watch folders, queue management, 50+ presets.
+MCP server for professional video transcoding via HandBrakeCLI (1.11 and 1.12). Inspect sources, transcode single files or batches, track jobs. Batch processing, watch folders, queue management, 50+ presets.
 
 > Full reference: [llms-full.txt](llms-full.txt)
 
 ## Key Tools
-- **Transcoding** — MP4, MKV, AVI, MOV, M4V output with 50+ presets
-- **Batch processing** — queue management for multi-file transcoding
-- **Watch folders** — auto-process new files on folder change
-- **Progress tracking** — real-time job progress via SSE/FastAPI
-- **Custom params** — pass arbitrary HandBrakeCLI arguments
+- **scan_media** - inspect a source first: codec, resolution, fps, HDR, audio and subtitle tracks
+- **transcode_video / batch_transcode** - MP4, MKV, AVI, MOV, M4V output with 50+ presets; `options` are HandBrakeCLI long options, checked against the 1.12 option list
+- **get_job_status / cancel_job** - real-time job progress (0-100) and cancellation
+- **get_presets / get_provider_status / system_status** - presets, server and CLI versions, resources
+- **help / multilevel_help / search_tools / tool_categories / advanced_help** - help built from the live tool list and the skill
+- **handbrake_agentic_workflow / handbrake_optimize_library** - sampling-based planning
+- **Watch folders** - auto-process new files on folder change
+- **Skill** - `skill://handbrake-expert/SKILL.md`: routing, options rules, 1.12 filters (bm3d, deband, loudnorm, ...)
 
 ## Ports
 | Port | Service |
 |------|---------|
 | 10874 | Dashboard frontend (Vite) |
 | 10875 | Dashboard API (FastAPI) / MCP HTTP |
+| 11274 | Installed desktop app backend (Tauri) |
 
 ## Quick Start
 ```bash

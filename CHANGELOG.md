@@ -1,4 +1,58 @@
 
+## [1.2.0] - 2026-12-21
+
+HandBrake 1.12 support, source inspection, working help, chat, and the first release
+with a desktop installer and a self-contained Claude Desktop bundle.
+
+### Added
+- **`scan_media`**: inspects a source with `HandBrakeCLI --scan --json` and returns per
+  title the codec, resolution, frame rate, bit depth, HDR (`PQ (HDR10)` / `HLG`), BT.2020,
+  interlacing, crop, audio tracks (language, codec, channels, layout) and subtitle tracks
+  (text or bitmap, forced).
+- **HandBrakeCLI 1.12 option allowlist**: `transcode_video(options=...)` is checked
+  against the real 1.12 option list. Unknown names and non-existent flags (`use-nvenc`,
+  `use-qsv`, `two-pass`, ...) fail before the encode starts, with a hint. 1.12-only
+  options (`bm3d`, `deband`, the audio filters such as `loudnorm` and `acompressor`) are
+  refused with a version message on an older CLI. Options are passed as `--key=value`.
+- `--no-stdin` is added on HandBrakeCLI 1.12+, and the CLI always gets an empty stdin.
+- **Chat page** in the dashboard: streams from a local Ollama model (it never auto-picks
+  an installed model), using the `handbrake-expert` skill as its base prompt.
+  `/api/skills`, `/api/llm/providers`, `/api/llm/models` and `/api/llm/chat/stream`.
+- **Skill** `handbrake-expert` rewritten for scan-first routing, the options rules and the
+  1.12 filter presets; served as `skill://handbrake-expert/SKILL.md`.
+- `python -m handbrake_mcp` (stdio, or HTTP when `MCP_PORT` is set).
+- `GET /api/v1/request-log` for the installer smoke test.
+- Windows desktop installer (`handbrake-mcp-1.2.0-setup.exe`). The installed app runs its
+  backend on 127.0.0.1:11274, beside a dev stack on 10875.
+
+### Fixed
+- **Help tools reported nothing**: `help`, `multilevel_help`, `advanced_help`,
+  `tool_categories`, `search_tools` and `system_status` read a documentation registry
+  that no tool filled, so they reported "0 tools" and "not found". They now read the
+  live tool list and the skill.
+- `system_status` printed the Python version as the server version;
+  `get_provider_status` always said version "unknown". Both now report the package
+  version, and `system_status` also shows the HandBrakeCLI version.
+- **Progress** stayed at `None`: the parser looked up `Progress` inside the object it had
+  already unwrapped.
+- The `.mcpb` bundle started only where its dependencies happened to be installed. It now
+  launches with `uv run`, which installs them, and finds its package under `src/`.
+- The stdio entry point used by the `.mcpb` did not register the agentic tools.
+- `show_status_card` used an annotation key MCP ignores (`readonly`); now `readOnlyHint`.
+- Installer: the desktop app killed its own process and any process on the backend
+  port at start; the CSP blocked every API call; the backend's output was discarded.
+- `native/tauri.conf.json` and the Tauri capabilities were never in git (a `*.json`
+  ignore rule), so a fresh clone could not build the installer.
+
+### Removed
+- `get_loaded_models`, a duplicate of `get_presets`.
+
+### Changed
+- One version source, `handbrake_mcp.__version__` (pyproject, manifests and the native
+  shell are kept in step).
+- The skill moved into the package (`src/handbrake_mcp/skills/`), so pip installs, the
+  `.mcpb` and the desktop app all ship it.
+
 ## [Unreleased] — 2026-10-23 (app bugs)
 
 ### Fixed

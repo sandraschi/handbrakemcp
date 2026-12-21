@@ -18,7 +18,55 @@
 [![Security](https://img.shields.io/badge/Security-Enabled-red)](SECURITY.md)
 [![Community](https://img.shields.io/badge/Community-Active-blueviolet)](https://github.com/sandraschi/handbrake-mcp/discussions)
 
-A **production-ready**, **FastMCP 3.2.0-compliant** server for professional video transcoding using HandBrakeCLI. Features an **Industrial SOTA Dashboard (v13.1)**, enterprise-grade CI/CD, and robust 127.0.0.1 networking for maximum stability.
+A **production-ready**, **FastMCP 3.4-compliant** server for professional video transcoding using HandBrakeCLI. Features an **Industrial SOTA Dashboard (v13.1)**, enterprise-grade CI/CD, and robust 127.0.0.1 networking for maximum stability.
+
+## Download (1.2.0)
+
+From [Releases](https://github.com/sandraschi/handbrakemcp/releases/latest):
+
+- **Windows desktop app**: `handbrake-mcp-1.2.0-setup.exe`. Dashboard, chat and the MCP
+  backend in one per-user install. The installer is **not code-signed**: Windows
+  SmartScreen shows a warning, choose *More info* > *Run anyway*. The installed app
+  serves on `127.0.0.1:11274`, so it runs beside a dev checkout on 10875.
+- **Claude Desktop (Windows) extension**, Claude Desktop only:
+  ```powershell
+  irm https://github.com/sandraschi/handbrakemcp/releases/latest/download/install.ps1 | iex
+  ```
+  or open `handbrake-mcp-1.2.0.mcpb`. Quit Claude Desktop from the tray and restart it afterwards.
+- **Any other MCP client** (Cursor, VS Code, Claude Code): see
+  [Claude Desktop Integration](#3-claude-desktop-integration) for the `uv` stdio config.
+
+Every option needs **HandBrakeCLI**, which is a separate install from the HandBrake GUI
+(see [Installing HandBrakeCLI](#installing-handbrakecli)).
+
+### HandBrake 1.12
+
+HandBrake 1.12.0 (2026-12-20) fixes a set of memory-safety bugs and adds filters. This
+server knows the 1.12 option set:
+
+- New filters `bm3d` (denoise), `deband`, and audio filters such as `loudnorm` and
+  `acompressor`, passed through `transcode_video(options=...)`.
+- `--no-stdin` is passed automatically on 1.12, so an encode never waits on keyboard input.
+- With an older CLI, 1.12-only options are rejected with a clear message instead of
+  failing mid-encode. `system_status` and `get_provider_status` show the CLI version.
+
+**The GUI and the CLI update separately.** Upgrading the HandBrake app does not upgrade
+`HandBrakeCLI`. When the winget package `HandBrake.HandBrake.CLI` reaches 1.12, run
+`winget upgrade HandBrake.HandBrake.CLI`. Until then, everything except the 1.12 filters works on 1.11.
+
+### What's new in 1.2.0
+
+- `scan_media`: reads codec, resolution, frame rate, HDR (HDR10/HLG), audio and subtitle
+  tracks before you choose settings.
+- `options` are checked against the real HandBrakeCLI option list. Wrong or invented
+  names fail before the encode starts, with a hint (for example `use-nvenc` points to the
+  `nvenc_*` encoders).
+- Help tools now cover every tool: `help`, `multilevel_help`, `search_tools`,
+  `tool_categories`, `advanced_help` and `system_status` read the live tool list and the
+  bundled skill.
+- Chat page in the dashboard, backed by a local Ollama model and the `handbrake-expert` skill.
+- Fixes: progress reporting, the `.mcpb` bundle now brings its own dependencies, and the
+  desktop app no longer collides with a dev backend. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Quick Start
 
@@ -61,9 +109,12 @@ If you don't have `just` installed:
 - ** Tool Search**: Find tools by name, description, or category
 - ** System Status**: Real-time system health and resource monitoring
 
-###  **MCP 2.12.0 Compliance**
+###  **MCP Tool Surface (FastMCP 3.4)**
 - ** 7 Core Tools**: `transcode_video`, `batch_transcode`, `get_job_status`, `cancel_job`, `get_presets`, `scan_media`, `get_provider_status`
-- ** 5 Help Tools**: `help`, `multilevel_help`, `advanced_help`, `tool_categories`, `system_status`
+- ** 5 Help Tools**: `help`, `multilevel_help`, `advanced_help`, `tool_categories`, `search_tools`
+- ** 2 Status Tools**: `system_status`, `show_status_card` (Prefab card)
+- ** 2 Agentic Tools**: `handbrake_agentic_workflow`, `handbrake_optimize_library` (need a client that supports sampling)
+- ** Skill**: `skill://handbrake-expert/SKILL.md`, the routing and options guide the help tools and chat use
 - ** Rich Documentation**: Every tool includes detailed descriptions, examples, and usage notes
 - ** Cross-references**: Related tools and workflows for enhanced discoverability
 
@@ -80,7 +131,7 @@ If you don't have `just` installed:
 
 ### Prerequisites
 
-- **Python 3.8+** - Required for core functionality
+- **Python 3.12+** - Required for core functionality
 - **HandBrakeCLI** - Professional video transcoding engine
 - **Git** - For cloning the repository
 - **(Optional) MCPB CLI** - For packaging distribution bundles
@@ -97,6 +148,9 @@ winget install HandBrake.HandBrake.CLI
 # Verify installation
 HandBrakeCLI --version
 ```
+
+The CLI package is separate from the GUI (`HandBrake.HandBrake`) and is updated
+separately: `winget upgrade HandBrake.HandBrake.CLI`.
 
 #### macOS
 ```bash
@@ -153,15 +207,12 @@ The project includes a premium, SOTA-compliant dashboard for real-time transcodi
 cd web_sota
 .\start.bat
 ```
-Visit `http://localhost:51595` to access the control plane.
+Visit `http://127.0.0.1:10874` to access the control plane (backend on 10875).
 
 ## 📦 Packaging & Distribution
 This repository is SOTA 2026 compliant and uses the officially validated `@anthropic-ai/mcpb` workflow for distribution.
 
-```powershell
-# Generate a .mcpb distribution bundle
-mcpb pack . dist/handbrake-mcp.mcpb
-```
+Build commands (`.mcpb` bundle, NSIS installer) are in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ### Prerequisites
 - [uv](https://docs.astral.sh/uv/) installed (RECOMMENDED)
@@ -201,7 +252,13 @@ search_tools("batch")
 
 # Browse tools by category
 tool_categories()
+
+# Versions (server + HandBrakeCLI), tools, limits, host resources
+system_status()
 ```
+
+Help is built from the live tool list and the bundled `handbrake-expert` skill, so it
+always matches the tools that are actually registered.
 
 ###  **Industrial Dashboard**
 
@@ -236,7 +293,13 @@ npm run dev
 - **`multilevel_help`** - System-wide help (basic, detailed, full, categories)
 - **`advanced_help`** - Advanced guides (examples, troubleshooting, performance)
 - **`tool_categories`** - Browse tools by functional category
-- **`system_status`** - Real-time system health and resource monitoring
+- **`search_tools`** - Find tools by keyword (name, description, parameters)
+- **`system_status`** - Server and HandBrakeCLI versions, tools, configuration and resources
+- **`show_status_card`** - The same status as a Prefab card in clients that render them
+
+#### **Agentic (needs a client with sampling)**
+- **`handbrake_agentic_workflow`** - Plan a multi-step goal, then run it with the tools above
+- **`handbrake_optimize_library`** - Ask for a preset and quality strategy for a folder and device
 
 ###  **Usage Examples**
 
@@ -258,7 +321,19 @@ result = transcode_video(
     "/videos/output.mp4",
     options={"quality": "20", "encoder": "x264"}
 )
+
+# Inspect first, then choose: keep HDR with a 10-bit encoder, use 1.12 filters
+info = scan_media("/videos/movie.mkv")
+result = transcode_video(
+    "/videos/movie.mkv",
+    "/videos/movie_av1.mkv",
+    options={"encoder": "nvenc_av1", "quality": 30, "deband": True, "bm3d": "medium", "loudnorm": True},
+)
 ```
+
+`options` takes HandBrakeCLI long option names without dashes. Unknown names, flags
+that do not exist (such as `use-nvenc`), and 1.12-only options on an older CLI are
+rejected before the encode starts.
 
 #### **Batch Processing**
 ```python
