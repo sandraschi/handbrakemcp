@@ -6,7 +6,7 @@
 # (dev-only tools like ruff are left out).
 [project]
 name = "handbrake-mcp-bundle"
-version = "1.2.0"
+version = "1.2.1"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.68.0",

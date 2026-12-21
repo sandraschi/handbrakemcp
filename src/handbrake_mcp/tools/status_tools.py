@@ -65,7 +65,7 @@ async def get_system_status() -> str:
     Markdown text with sections Server, HandBrakeCLI, Tools, Configuration, Resources.
 
     ## Examples
-    `system_status()` -> "# HandBrake MCP 1.2.0 ... HandBrakeCLI 1.12.0 ... 16 tools ...".
+    `system_status()` -> "# HandBrake MCP 1.2.1 ... HandBrakeCLI 1.12.0 ... 16 tools ...".
 
     Notes:
      - The 1.12 filters need HandBrakeCLI 1.12; the CLI is a separate install from the GUI.
