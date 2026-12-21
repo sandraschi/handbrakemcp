@@ -8,6 +8,7 @@ import {
 import { AppLayout } from "@/components/layout/app-layout";
 import { useZoom } from "@/lib/use-zoom";
 import { Apps } from "@/pages/apps";
+import { Chat } from "@/pages/chat";
 import { Dashboard } from "@/pages/dashboard";
 import { Help } from "@/pages/help";
 import Logging from "@/pages/Logging";
@@ -36,6 +37,7 @@ function App() {
             <Route path="/tools" element={<Tools />} />
             <Route path="/status" element={<Status />} />
             <Route path="/transcode" element={<Transcode />} />
+            <Route path="/chat" element={<Chat />} />
             <Route path="/help" element={<Help />} />
             <Route path="/apps" element={<Apps />} />
             <Route path="/settings" element={<Settings />} />
