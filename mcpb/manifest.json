@@ -1,7 +1,7 @@
 {
   "manifest_version": "0.2",
   "name": "handbrake-mcp",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Professional HandBrake MCP server for video transcoding with batch processing, watch folders, and real-time progress tracking",
   "long_description": "A comprehensive MCP server that provides professional video transcoding capabilities using HandBrake CLI. Features include batch processing, watch folder automation, real-time progress tracking, custom presets, and extensive configuration options for enterprise-grade video processing workflows.",
   "author": {
@@ -31,7 +31,7 @@
       "command": "python",
       "args": ["-m", "handbrake_mcp.stdio_main"],
       "env": {
-        "PYTHONPATH": "${__dirname}",
+        "PYTHONPATH": "${__dirname}/src",
         "HBB_PATH": "${user_config.handbrake_path}",
         "DEFAULT_PRESET": "${user_config.default_preset}",
         "LOG_LEVEL": "${user_config.log_level}",
@@ -215,12 +215,24 @@
     {
       "name": "system_status",
       "description": "Get comprehensive system status including tools, configuration, and resources"
+    },
+    {
+      "name": "show_status_card",
+      "description": "Status as a Prefab card: jobs, presets, CPU and memory"
+    },
+    {
+      "name": "handbrake_agentic_workflow",
+      "description": "Plan a multi-step transcoding goal with sampling, then execute it"
+    },
+    {
+      "name": "handbrake_optimize_library",
+      "description": "Ask the client LLM (sampling) for a preset and quality strategy for a folder and target device"
     }
   ],
   "tools_generated": true,
   "prompts_generated": false,
   "compatibility": {
     "platforms": ["win32", "darwin", "linux"],
-    "python_version": ">=3.8"
+    "runtimes": { "python": ">=3.12" }
   }
 }
