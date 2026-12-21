@@ -1,0 +1,47 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "HandBrake MCP",
+  "version": "1.2.0",
+  "identifier": "com.sandraschi.handbrake-mcp",
+  "build": {
+    "frontendDist": "../web_sota/dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "HandBrake MCP",
+        "width": 1280,
+        "height": 860,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data: blob: http://127.0.0.1:11274; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:11274 ws://127.0.0.1:11274"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/icon.png",
+      "icons/icon.ico"
+    ],
+    "resources": [
+      "resources/handbrake-mcp-backend.exe",
+      "resources/.env.example"
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "skip"
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "installerHooks": "./windows/hooks.nsh"
+      }
+    }
+  },
+  "plugins": {}
+}

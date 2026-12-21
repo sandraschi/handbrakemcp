@@ -8,18 +8,17 @@ New-Item -ItemType Directory -Force -Path $ResourceDir, $DevDir | Out-Null
 
 Write-Host "=== ${RepoName} Tauri Release Build ===" -ForegroundColor Cyan
 
-# Step 0: Verify API_BASE matches backend port (catches "Failed to fetch" before Tauri build)
-$apiFile = "$Root\web_sota\src\lib\api.ts"
-if (Test-Path $apiFile) {
-    $apiContent = Get-Content $apiFile -Raw
-    if ($apiContent -match "127.0.0.1:(\d+)") {
-        $apiPort = [int]$Matches[1]
-        if ($apiPort -ne 10875) {
-            throw "API_BASE in $apiFile points to port $apiPort but backend serves on 10875. In dev Vite proxies work, in prod/NSIS this gives 'Failed to fetch'."
-        }
-        Write-Host "  API_BASE port: $apiPort (matches backend) " -ForegroundColor Green
-    }
+# Step 0: Operator port (WEBAPP_PORTS.md handbrake-mcp-native), never the dev 10875.
+# backend.rs, the CSP and the frontend's baked API base must all agree.
+$BACKEND_PORT = 11274
+$rsPort = [regex]::Match((Get-Content "$PSScriptRoot\src\backend.rs" -Raw), 'const BACKEND_PORT: u16 = (\d+);').Groups[1].Value
+if ($rsPort -ne "$BACKEND_PORT") { throw "backend.rs BACKEND_PORT is '$rsPort', build expects $BACKEND_PORT" }
+if ((Get-Content "$PSScriptRoot\tauri.conf.json" -Raw) -notmatch "connect-src[^`"]*http://127\.0\.0\.1:$BACKEND_PORT") {
+    throw "tauri.conf.json CSP connect-src does not allow http://127.0.0.1:$BACKEND_PORT"
 }
+$env:VITE_API_BASE = "http://127.0.0.1:$BACKEND_PORT"
+$Version = (Get-Content "$PSScriptRoot\tauri.conf.json" -Raw | ConvertFrom-Json).version
+Write-Host "  Operator port: $BACKEND_PORT (backend.rs, CSP, VITE_API_BASE); version $Version" -ForegroundColor Green
 
 # Step 1: TypeScript lint gate + frontend build
 $frontendDirs = @("web_sota", "webapp/frontend", "webapp")
@@ -86,15 +85,38 @@ if (Test-Path $specFile) {
     $oldPort = $env:MCP_PORT; $oldHost = $env:MCP_HOST
     $env:MCP_PORT = "$testPort"; $env:MCP_HOST = "127.0.0.1"
     $testProc = Start-Process -FilePath $frozenExe -NoNewWindow -PassThru -RedirectStandardError "$Root\dist\pyi-crash.log"
-    Start-Sleep -Seconds 5
     $env:MCP_PORT = $oldPort; $env:MCP_HOST = $oldHost
-    if ($testProc.HasExited) {
-        $crash = Get-Content "$Root\dist\pyi-crash.log" -Raw
-        throw "Frozen binary crashed on launch (exit $($testProc.ExitCode)):`n$crash"
+    # Poll /health (cold start of a onefile exe can take 20 s+), then prove the
+    # skill shipped. "Alive for 5 s" proved nothing about serving.
+    $health = $null
+    $deadline = (Get-Date).AddSeconds(90)
+    while ((Get-Date) -lt $deadline -and -not $testProc.HasExited -and -not $health) {
+        Start-Sleep -Seconds 3
+        try { $health = Invoke-RestMethod "http://127.0.0.1:$testPort/health" -TimeoutSec 3 } catch { }
     }
-    $testProc.Kill(); $testProc.Dispose()
+    $skills = $null
+    if ($health) { try { $skills = Invoke-RestMethod "http://127.0.0.1:$testPort/api/skills" -TimeoutSec 5 } catch { } }
+    # BUG-104: Kill() leaves the onefile child holding the exe; kill the tree.
+    if (-not $testProc.HasExited) { & taskkill.exe /F /T /PID $testProc.Id 2>$null | Out-Null }
+    if (-not $health) {
+        $crash = Get-Content "$Root\dist\pyi-crash.log" -Raw -ErrorAction SilentlyContinue
+        throw "Frozen binary never answered /health on $testPort (exited: $($testProc.HasExited)):`n$crash"
+    }
+    if (-not ($skills.skills | Where-Object { $_.name -eq 'handbrake-expert' })) {
+        throw "Frozen binary serves no handbrake-expert skill: the skill is missing from the bundle"
+    }
+    Write-Host "  Frozen HTTP smoke PASSED: /health $($health.status), skill handbrake-expert present" -ForegroundColor Green
+
+    # Frozen stdio handshake (initialize + tools/list), the .exe as an AI client launches it.
+    $probe = 'D:\Dev\repos\mcp-central-docs\scripts\mcp-stdio-probe.py'
+    if (Test-Path $probe) {
+        & "$Root\.venv\Scripts\python.exe" $probe $frozenExe
+        if ($LASTEXITCODE -ne 0) { throw "Frozen stdio handshake failed" }
+    } else {
+        Write-Host "  WARNING: $probe not found, stdio handshake not checked" -ForegroundColor DarkYellow
+    }
+    Start-Sleep -Seconds 2
     Remove-Item "$Root\dist\pyi-crash.log" -Force -ErrorAction SilentlyContinue
-    Write-Host "  Frozen binary smoke test PASSED" -ForegroundColor Green
     Pop-Location
 } else {
     throw "Backend spec file not found at $specFile - create ${RepoName}-backend.spec before building NSIS."
@@ -135,7 +157,13 @@ Pop-Location
 $distDir = Join-Path $Root "dist"
 New-Item -ItemType Directory -Force -Path $distDir | Out-Null
 $nsisDir = "$PSScriptRoot\target\release\bundle\nsis"
-if (Test-Path $nsisDir) { Copy-Item "$nsisDir\*-setup.exe" "$distDir\" -Force }
+$built = Get-ChildItem "$nsisDir\*_${Version}_x64-setup.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $built) { throw "No NSIS installer for version $Version in $nsisDir" }
+# Release contract name: {repo}-{version}-setup.exe
+$shipped = Join-Path $distDir "${RepoName}-${Version}-setup.exe"
+Copy-Item $built.FullName $shipped -Force
+# A stray backend copy next to the shell would shadow the bundled resource.
+Remove-Item "$PSScriptRoot\target\release\${RepoName}-backend.exe" -Force -ErrorAction SilentlyContinue
 
 Write-Host "=== Build complete ===" -ForegroundColor Green
-Write-Host "Ship: $nsisDir\*.exe"
+Write-Host "Ship: $shipped ($([math]::Round((Get-Item $shipped).Length / 1MB, 1)) MB)"

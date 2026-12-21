@@ -1,5 +1,5 @@
 use std::fs::{self, OpenOptions};
-use std::io::Write;
+use std::io::{BufRead, BufReader, Write};
 use std::net::{SocketAddr, TcpStream};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
@@ -14,7 +14,9 @@ use tauri::{AppHandle, Emitter, Manager};
 pub struct BackendProcess(pub Mutex<Option<Child>>);
 
 const BACKEND_NAME: &str = "handbrake-mcp-backend.exe";
-const BACKEND_PORT: u16 = 10875;
+// Operator port of the installed app (WEBAPP_PORTS.md handbrake-mcp-native),
+// never the dev backend 10875. Must match tauri.conf.json CSP and build.ps1.
+const BACKEND_PORT: u16 = 11274;
 
 fn dev_backend_path() -> Option<PathBuf> {
     if !cfg!(debug_assertions) {
@@ -103,68 +105,29 @@ pub fn materialize_backend(app: &AppHandle) -> Result<PathBuf, String> {
     Ok(clean)
 }
 
-fn free_port(port: u16) -> bool {
+fn free_port(_port: u16) -> bool {
     #[cfg(windows)]
     {
-        let img_kill = format!(
-            "Stop-Process -Name 'handbrake-mcp-backend' -Force -ErrorAction SilentlyContinue; \
-             Stop-Process -Name 'handbrake-mcp-native' -Force -ErrorAction SilentlyContinue; \
-             taskkill /F /IM handbrake-mcp-backend.exe /T 2>$null; \
-             taskkill /F /IM handbrake-mcp-native.exe /T 2>$null"
-        );
-        let _ = Command::new("powershell.exe")
-            .args(["-NoProfile", "-Command", &img_kill])
-            .stdout(Stdio::null()).stderr(Stdio::null())
+        // Kill stale BACKENDS only, by image name. Never this app's own image
+        // (handbrake-mcp-native: it would kill itself) and never "whatever owns
+        // the port" (that killed unrelated processes fleet-wide, pitfalls #2).
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        let _ = Command::new("taskkill.exe")
+            .args(["/F", "/T", "/IM", BACKEND_NAME])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .creation_flags(CREATE_NO_WINDOW)
             .status();
-
-        let port_kill = format!(
-            "Get-NetTCPConnection -LocalPort {port} -ErrorAction SilentlyContinue \
-            | ForEach-Object {{ taskkill /F /PID `$_.OwningProcess /T 2>$null }}"
-        );
-        let _ = Command::new("powershell.exe")
-            .args(["-NoProfile", "-Command", &port_kill])
-            .stdout(Stdio::null()).stderr(Stdio::null())
-            .status();
-
-        let poll_script = format!(
-            "if (Get-NetTCPConnection -LocalPort {port} -ErrorAction SilentlyContinue) {{ 1 }} else {{ 0 }}"
-        );
-        for i in 0..10 {
-            let output = Command::new("powershell.exe")
-                .args(["-NoProfile", "-Command", &poll_script])
-                .stdout(Stdio::piped()).stderr(Stdio::null())
-                .output();
-            let occupied = output.ok().and_then(|o| {
-                String::from_utf8(o.stdout).ok().and_then(|s| s.trim().parse::<u32>().ok())
-            }).unwrap_or(1);
-            if occupied == 0 { return true; }
-
-            if i == 5 {
-                let _ = Command::new("powershell.exe")
-                    .args(["-NoProfile", "-Command", &img_kill])
-                    .status();
-                let _ = Command::new("powershell.exe")
-                    .args(["-NoProfile", "-Command", &port_kill])
-                    .status();
-            }
-            if i == 15 {
-                let elevated = format!(
-                    "Start-Process powershell -Verb RunAs -WindowStyle Hidden -ArgumentList \
-                     '-NoProfile -Command \"Stop-Process -Name handbrake-mcp-backend -Force -ErrorAction SilentlyContinue; \
-                     taskkill /F /IM handbrake-mcp-backend.exe /T 2>$null; \
-                     Get-NetTCPConnection -LocalPort {port} -ErrorAction SilentlyContinue | \
-                     ForEach-Object {{ taskkill /F /PID $_.OwningProcess /T 2>$null }}\"'"
-                );
-                let _ = Command::new("powershell.exe")
-                    .args(["-NoProfile", "-Command", &elevated])
-                    .status();
-            }
-            thread::sleep(Duration::from_secs(1));
-        }
-        return false;
+        thread::sleep(Duration::from_millis(500));
     }
-    #[cfg(not(windows))]
-    { true }
+    true
+}
+
+fn pipe_to_log<R: std::io::Read + Send + 'static>(stream: R, app: AppHandle) {
+    for line in BufReader::new(stream).lines().map_while(Result::ok) {
+        log_line(&app, &line);
+    }
 }
 
 fn stop_managed_child(state: &BackendProcess) {
@@ -177,7 +140,7 @@ fn stop_managed_child(state: &BackendProcess) {
 pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, String> {
     stop_managed_child(state);
     if !free_port(BACKEND_PORT) {
-        let msg = format!("Could not free port {BACKEND_PORT} after 240s — TIME_WAIT not cleared");
+        let msg = format!("Could not free port {BACKEND_PORT}");
         log_line(&app, &msg);
         return Err(msg);
     }
@@ -204,8 +167,8 @@ pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, S
         .env("MCP_PORT", BACKEND_PORT.to_string())
         .env("MCP_HOST", "127.0.0.1")
         .env("HANDBRAKE_TAURI", "1")
-        .stdout(Stdio::null())
-        .stderr(Stdio::null());
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
 
     #[cfg(windows)]
     {
@@ -214,11 +177,22 @@ pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, S
         command.creation_flags(CREATE_NO_WINDOW);
     }
 
-    let child = command
+    let mut child = command
         .spawn()
         .map_err(|e| format!("Failed to spawn {}: {e}", backend_path.display()))?;
 
+    // Backend output goes to backend-spawn.log, so a crash on start is diagnosable.
+    let stdout = child.stdout.take();
+    let stderr = child.stderr.take();
     state.0.lock().unwrap().replace(child);
+    if let Some(out) = stdout {
+        let handle = app.clone();
+        thread::spawn(move || pipe_to_log(out, handle));
+    }
+    if let Some(err) = stderr {
+        let handle = app.clone();
+        thread::spawn(move || pipe_to_log(err, handle));
+    }
 
     // TCP health-check loop: poll 127.0.0.1:BACKEND_PORT every 2s for 60s
     let addr = SocketAddr::from_str(&format!("127.0.0.1:{BACKEND_PORT}")).unwrap();
@@ -243,4 +217,3 @@ pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, S
 
     Ok(format!("Backend starting on port {BACKEND_PORT}"))
 }
-

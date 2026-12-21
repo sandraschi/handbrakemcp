@@ -60,6 +60,10 @@ coverage.xml
 !biome.json
 !**/biome.json
 !manifest.json
+# Installer build inputs (were silently untracked: a clone could not build it)
+!native/tauri.conf.json
+!native/capabilities/*.json
+!scripts/cua-nsis-config.json
 !glama.json
 !mcpb/manifest.json
 !hooks/hooks.json

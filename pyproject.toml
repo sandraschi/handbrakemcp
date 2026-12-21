@@ -103,6 +103,9 @@ markers = [
 [tool.ruff]
 line-length = 120
 target-version = "py312"
+# Vendored verbatim from mcp-central-docs/templates/tauri-native; re-synced, never edited here.
+extend-exclude = ["scripts/cua-smoke.py"]
+force-exclude = true
 
 [tool.ruff.lint]
     select = ["E", "F", "W", "I", "B", "S", "UP", "RUF", "T20"]
