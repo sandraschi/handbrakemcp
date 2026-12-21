@@ -28,8 +28,8 @@
     "type": "python",
     "entry_point": "src/handbrake_mcp/stdio_main.py",
     "mcp_config": {
-      "command": "python",
-      "args": ["-m", "handbrake_mcp.stdio_main"],
+      "command": "uv",
+      "args": ["run", "--directory", "${__dirname}", "python", "-m", "handbrake_mcp.stdio_main"],
       "env": {
         "PYTHONPATH": "${__dirname}/src",
         "HBB_PATH": "${user_config.handbrake_path}",

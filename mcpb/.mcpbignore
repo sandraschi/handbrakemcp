@@ -23,3 +23,8 @@ coverage.xml
 Cargo.lock
 *.bak
 *.bak.*
+
+# Legacy pack scripts in mcpb/ (superseded by scripts/mcpb-pack.ps1); not bundle content
+pack.ps1
+build-mcpb-package.ps1
+verify_pack.py
