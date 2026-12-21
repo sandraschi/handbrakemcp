@@ -105,3 +105,6 @@ mcpb/src/
 
 # Local symlink to mcp-central-docs (absolute path; dangling in any clone, BUG-100)
 scripts/backup-repo.ps1
+
+# CUA smoke output (screenshots, result json); the result is proven per installer, not committed
+cua-reports/
