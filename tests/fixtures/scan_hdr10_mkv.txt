@@ -1,0 +1,164 @@
+Version: {
+    "Arch": "x86_64",
+    "Name": "HandBrake",
+    "Official": true,
+    "RepoDate": "2026-06-07 13:36:41",
+    "RepoHash": "9eb6c936803e8b071035b1a77662cb0db58441ea",
+    "System": "MinGW",
+    "Type": "release",
+    "Version": {
+        "Major": 1,
+        "Minor": 11,
+        "Point": 2
+    },
+    "VersionString": "1.11.2"
+}
+Progress: {
+    "Scanning": {
+        "Preview": 8,
+        "PreviewCount": 10,
+        "Progress": 0.800000011920929,
+        "SequenceID": 0,
+        "Title": 1,
+        "TitleCount": 1
+    },
+    "State": "SCANNING"
+}
+JSON Title Set: {
+    "MainFeature": 0,
+    "TitleList": [
+        {
+            "AngleCount": 1,
+            "AudioList": [
+                {
+                    "Attributes": {
+                        "AltCommentary": false,
+                        "Commentary": false,
+                        "Default": true,
+                        "Normal": false,
+                        "Secondary": false,
+                        "VisuallyImpaired": false
+                    },
+                    "BitRate": 1,
+                    "ChannelCount": 1,
+                    "ChannelLayout": "mono",
+                    "Codec": 65536,
+                    "CodecName": "aac",
+                    "CodecParam": 86018,
+                    "Description": "Deutsch (AAC LC, 1.0 ch)",
+                    "LFECount": 0,
+                    "Language": "Deutsch",
+                    "LanguageCode": "deu",
+                    "SampleRate": 44100,
+                    "TrackNumber": 1
+                },
+                {
+                    "Attributes": {
+                        "AltCommentary": false,
+                        "Commentary": false,
+                        "Default": false,
+                        "Normal": false,
+                        "Secondary": false,
+                        "VisuallyImpaired": false
+                    },
+                    "BitRate": 1,
+                    "ChannelCount": 2,
+                    "ChannelLayout": "stereo",
+                    "Codec": 65536,
+                    "CodecName": "aac",
+                    "CodecParam": 86018,
+                    "Description": "English (AAC LC, 2.0 ch)",
+                    "LFECount": 0,
+                    "Language": "English",
+                    "LanguageCode": "eng",
+                    "SampleRate": 44100,
+                    "TrackNumber": 2
+                }
+            ],
+            "ChapterList": [
+                {
+                    "Duration": {
+                        "Hours": 0,
+                        "Minutes": 0,
+                        "Seconds": 3,
+                        "Ticks": 272070
+                    },
+                    "Name": ""
+                }
+            ],
+            "Color": {
+                "BitDepth": 10,
+                "ChromaLocation": 1,
+                "ChromaSubsampling": "4:2:0",
+                "Format": 62,
+                "Matrix": 9,
+                "Primary": 9,
+                "Range": 1,
+                "Transfer": 16
+            },
+            "Container": "matroska,webm",
+            "Crop": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "Duration": {
+                "Hours": 0,
+                "Minutes": 0,
+                "Seconds": 3,
+                "Ticks": 272070
+            },
+            "FrameRate": {
+                "Den": 1125000,
+                "Num": 27000000
+            },
+            "Geometry": {
+                "Height": 720,
+                "PAR": {
+                    "Den": 1,
+                    "Num": 1
+                },
+                "Width": 1280
+            },
+            "Index": 1,
+            "InterlaceDetected": false,
+            "KeepDuplicateTitles": false,
+            "LooseCrop": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "Metadata": {},
+            "Name": "hdr",
+            "Path": "C:\\media\\hdr.mkv",
+            "Playlist": -1,
+            "SubtitleList": [
+                {
+                    "Attributes": {
+                        "4By3": false,
+                        "Children": false,
+                        "ClosedCaption": false,
+                        "Commentary": false,
+                        "Default": false,
+                        "Forced": false,
+                        "Large": false,
+                        "Letterbox": false,
+                        "Normal": false,
+                        "PanScan": false,
+                        "Wide": false
+                    },
+                    "Format": "text",
+                    "Language": "Deutsch (UTF-8)",
+                    "LanguageCode": "deu",
+                    "Source": 3,
+                    "SourceName": "UTF-8",
+                    "TrackNumber": 1
+                }
+            ],
+            "Type": 3,
+            "VideoCodec": "hevc"
+        }
+    ]
+}

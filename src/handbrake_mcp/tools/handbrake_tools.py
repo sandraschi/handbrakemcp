@@ -84,7 +84,16 @@ async def transcode_video(
     ] = None,
     options: Annotated[
         dict[str, str | int | float | bool] | None,
-        Field(default=None, description="Extra HandBrake CLI options; override the preset"),
+        Field(
+            default=None,
+            description=(
+                "Extra HandBrakeCLI long options without dashes, overriding the preset, e.g. "
+                '{"encoder": "nvenc_av1", "quality": 30, "deband": "medium", "loudnorm": ""}. '
+                "Unknown options are rejected with a reason. Video filters (1.12+): bm3d, deband; "
+                "audio filters (1.12+, comma-separated per track): adeclick, adeclip, afftdn, anlmeans, "
+                "agate, acompressor, alimiter, dialoguenhance, crossfeed, stereowiden, loudnorm."
+            ),
+        ),
     ] = None,
 ) -> TranscodeResponse:
     """
@@ -126,8 +135,10 @@ async def transcode_video(
         options: Additional HandBrake CLI options as key-value pairs (default: {})
             - Dictionary of option names to values
             - Options override preset settings when specified
-            - Common options: quality, encoder, audio, subtitle settings
-            - Invalid options may cause encoding failures
+            - Common options: quality, encoder, encoder-preset, mixdown, nlmeans, subtitle
+            - Checked against the HandBrakeCLI 1.12 option list; unknown, fake (use-nvenc)
+              or too-new options (1.12 filters on a 1.11 CLI) raise ValueError with the reason
+            - Hardware encode: choose the encoder (nvenc_av1, qsv_h265, vt_h265), not a flag
 
     Returns:
         Dictionary containing:

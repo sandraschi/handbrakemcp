@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 
 from handbrake_mcp.core.config import settings
 from handbrake_mcp.services.cli_options import option_error, supports_no_stdin
+from handbrake_mcp.services.scan import parse_scan
 
 logger = logging.getLogger(__name__)
 
@@ -550,6 +551,19 @@ class HandBrakeService:
 
         job.status = "cancelled"
         return True
+
+    async def scan(self, input_path: str | Path, title: int = 0) -> dict[str, Any]:
+        """Scan a source with ``--scan --json`` and return the parsed summary.
+
+        ``title=0`` scans every title (discs); files have one title.
+        """
+        path = self._validate_and_secure_path(input_path)
+        if not path.exists():
+            raise FileNotFoundError(f"Input not found: {path}")
+        output = await self._run_handbrake(["--input", str(path), "--scan", "--json", "--title", str(int(title))])
+        result = parse_scan(output)
+        result["path"] = str(path)
+        return result
 
     async def _run_handbrake(self, args: list[str]) -> str:
         """Run HandBrakeCLI with the given arguments.

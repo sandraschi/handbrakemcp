@@ -20,8 +20,10 @@ mcp = FastMCP(
 )
 
 # Import MCP tools modules first
+import handbrake_mcp.tools.agentic_workflow
 import handbrake_mcp.tools.handbrake_tools
 import handbrake_mcp.tools.help_tools
+import handbrake_mcp.tools.scan_tools
 import handbrake_mcp.tools.status_tools
 
 from .transport import run_server
@@ -30,11 +32,14 @@ from .transport import run_server
 handbrake_mcp.tools.handbrake_tools.set_mcp_instance(mcp)
 handbrake_mcp.tools.help_tools.set_mcp_instance(mcp)
 handbrake_mcp.tools.status_tools.set_mcp_instance(mcp)
+handbrake_mcp.tools.scan_tools.set_mcp_instance(mcp)
+handbrake_mcp.tools.agentic_workflow.set_mcp_instance(mcp)
 
 # Register all pending tools with decorators
 handbrake_mcp.tools.handbrake_tools.register_pending_tools()
 handbrake_mcp.tools.help_tools.register_pending_tools()
 handbrake_mcp.tools.status_tools.register_pending_tools()
+handbrake_mcp.tools.scan_tools.register_pending_tools()
 
 
 def main():

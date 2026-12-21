@@ -26,6 +26,7 @@ import handbrake_mcp.tools.agentic_workflow
 # Import tools for registration
 import handbrake_mcp.tools.handbrake_tools
 import handbrake_mcp.tools.help_tools
+import handbrake_mcp.tools.scan_tools
 import handbrake_mcp.tools.status_tools
 from handbrake_mcp.core.config import settings
 from handbrake_mcp.services.notification_service import notification_service
@@ -167,10 +168,12 @@ handbrake_mcp.tools.handbrake_tools.set_mcp_instance(mcp)
 handbrake_mcp.tools.help_tools.set_mcp_instance(mcp)
 handbrake_mcp.tools.status_tools.set_mcp_instance(mcp)
 handbrake_mcp.tools.agentic_workflow.set_mcp_instance(mcp)
+handbrake_mcp.tools.scan_tools.set_mcp_instance(mcp)
 
 handbrake_mcp.tools.handbrake_tools.register_pending_tools()
 handbrake_mcp.tools.help_tools.register_pending_tools()
 handbrake_mcp.tools.status_tools.register_pending_tools()
+handbrake_mcp.tools.scan_tools.register_pending_tools()
 
 # =============================================================================
 # SOTA 3.2 FEATURES: SAMPLING & PROMPTS
