@@ -1,0 +1,22 @@
+{
+  "product_name": "HandBrake MCP",
+  "install_dir": "%LOCALAPPDATA%\\HandBrake MCP",
+  "operator_exe": "handbrake-mcp-native.exe",
+  "backend_process_names": [
+    "handbrake-mcp-native",
+    "handbrake-mcp-backend"
+  ],
+  "backend_port": 11274,
+  "health_path": "/health",
+  "diagnostics_path": "/api/v1/diagnostics",
+  "feature_smoke_path": "/api/capabilities",
+  "window_title_re": "HandBrake MCP",
+  "nsis_glob": "native/target/release/bundle/nsis/HandBrake MCP_*_x64-setup.exe",
+  "bridge_ok_text": "Backend connected",
+  "uninstall_registry_filter": "*HandBrake MCP*",
+  "nav_must_include": [
+    "Overview",
+    "Transcode",
+    "Chat"
+  ]
+}
