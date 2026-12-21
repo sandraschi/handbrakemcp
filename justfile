@@ -31,9 +31,7 @@ test:
 fmt:
     uv run ruff format .
 
-# Pack the MCPB distribution bundle via the fleet shim
-mcpb-pack:
-    powershell.exe -NoProfile -File '{{justfile_directory()}}\scripts\mcpb-pack.ps1'
+# mcpb-pack and cua-nsis-test come from scripts/just/fleet.just (imported above).
 
 # --- Hardening ---
 
