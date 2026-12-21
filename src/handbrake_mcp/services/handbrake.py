@@ -10,6 +10,7 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from handbrake_mcp.core.config import settings
+from handbrake_mcp.services.cli_options import option_error, supports_no_stdin
 
 logger = logging.getLogger(__name__)
 
@@ -259,8 +260,9 @@ class HandBrakeService:
         if preset and preset not in await self.get_presets():
             raise ValueError(f"Invalid preset: {preset}")
 
-        # Sanitize options to prevent command injection
-        safe_options = self._sanitize_options(options or {})
+        # Validate options against the HandBrakeCLI allowlist (raises ValueError)
+        cli_version = await self.get_handbrake_version()
+        safe_options = self._sanitize_options(options or {}, cli_version)
 
         job_id = f"job_{len(self.jobs) + 1}_{input_path.stem}"
 
@@ -323,65 +325,25 @@ class HandBrakeService:
 
         return path_obj
 
-    def _sanitize_options(self, options: dict[str, str | int | float | bool]) -> dict[str, str | int | float | bool]:
-        """Sanitize options to prevent command injection and ensure safety."""
+    def _sanitize_options(
+        self, options: dict[str, str | int | float | bool], cli_version: str | None = None
+    ) -> dict[str, str | int | float | bool]:
+        """Validate options against the HandBrakeCLI allowlist.
+
+        Unknown, renamed, denied or too-new options raise ``ValueError`` listing
+        every problem; they are never dropped silently, because an encode with
+        half of its requested settings missing looks like it worked.
+        """
         safe_options = {}
 
-        # Allowed HandBrake CLI options to prevent injection
-        allowed_keys = {
-            "quality",
-            "encoder",
-            "vb",
-            "audio",
-            "audio-lang-list",
-            "all-audio",
-            "native-language",
-            "native-dub",
-            "ab",
-            "ar",
-            "acodec",
-            "aname",
-            "aencoder",
-            "subtitle",
-            "subtitle-forced",
-            "subtitle-burned",
-            "subtitle-default",
-            "srt-file",
-            "srt-codeset",
-            "srt-offset",
-            "srt-lang",
-            "srt-default",
-            "scodec",
-            "sencoder",
-            "width",
-            "height",
-            "maxWidth",
-            "maxHeight",
-            "crop",
-            "deinterlace",
-            "denoise",
-            "deblock",
-            "colorspace",
-            "format",
-            "optimize",
-            "ipod-atom",
-            "use-opencl",
-            "use-qsv",
-            "use-nvenc",
-            "preset",
-            "input",
-            "output",
-        }
+        problems = [
+            err for key in options if (err := option_error(str(key).strip().lstrip("-"), cli_version)) is not None
+        ]
+        if problems:
+            raise ValueError("Invalid HandBrake options: " + "; ".join(problems))
 
         for key, value in options.items():
-            # Validate key against allowed options
-            safe_key = str(key).strip()
-            if safe_key not in allowed_keys:
-                logger.warning(f"Unknown or potentially unsafe option: {safe_key}")
-                continue
-
-            # Sanitize key by removing dangerous characters
-            safe_key = "".join(c for c in safe_key if c.isalnum() or c in ["-", "_"])
+            safe_key = str(key).strip().lstrip("-")
 
             # Sanitize value based on type
             if isinstance(value, bool):
@@ -504,17 +466,22 @@ class HandBrakeService:
                 job.preset,
                 "--json",
             ]
+            if supports_no_stdin(self.handbrake_version):
+                cmd.append("--no-stdin")
 
-            # Add additional options (already sanitized)
+            # Add additional options (already validated). Always --key=value:
+            # optional-argument options (filters) ignore a separate value arg.
             for key, value in job.options.items():
                 if value is True:
                     cmd.append(f"--{key}")
                 elif value is not False and value is not None:
-                    cmd.extend([f"--{key}", str(value)])
+                    cmd.append(f"--{key}={value}")
 
-            # Start the process
+            # Start the process. stdin is DEVNULL: in stdio mode our own stdin
+            # is the MCP protocol stream, which HandBrakeCLI must never read.
             process = await asyncio.create_subprocess_exec(
                 *cmd,
+                stdin=asyncio.subprocess.DEVNULL,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
             )
@@ -596,6 +563,7 @@ class HandBrakeService:
 
         process = await asyncio.create_subprocess_exec(
             *cmd,
+            stdin=asyncio.subprocess.DEVNULL,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
         )
