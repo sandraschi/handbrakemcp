@@ -173,9 +173,11 @@ def cua_find_window(title_re: str = "", retry_seconds: int = 10) -> dict | None:
     import pywinauto
 
     deadline = time.monotonic() + retry_seconds
+    last_error = "no window matched"
     while True:
         try:
             wins = pywinauto.findwindows.find_elements(title_re=title_re)
+            last_error = f"matches: {[(w.name, w.class_name, w.process_id) for w in wins]}"
             tauri = [w for w in wins if w.class_name != "QMainWindow"]
             if tauri:
                 handle = tauri[0].handle
@@ -190,9 +192,10 @@ def cua_find_window(title_re: str = "", retry_seconds: int = 10) -> dict | None:
                     "title": win.window_text(),
                     "rect": {"left": rect.left, "top": rect.top, "width": w, "height": h},
                 }
-        except Exception:
-            pass
+        except Exception as e:
+            last_error = f"{type(e).__name__}: {e}"
         if time.monotonic() >= deadline:
+            log(f"cua_find_window('{title_re}') gave up after {retry_seconds}s: {last_error}")
             return None
         time.sleep(1)
 

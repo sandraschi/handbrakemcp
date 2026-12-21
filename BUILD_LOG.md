@@ -1,5 +1,33 @@
 # BUILD_LOG.md - handbrake-mcp NSIS Build Records
 
+## Build 2026-12-21 (v1.2.1)
+
+**Status:** Built and smoke-tested. Artifacts: `dist/handbrake-mcp-1.2.1-setup.exe`
+(36.7 MB, sha256 prefix `f2c489738691`), `dist/handbrake-mcp-1.2.1.mcpb` (72 KB),
+`dist/install.ps1`. Patch release for the `.mcpb` startup crash (BUG-110).
+
+### Pre-build audit
+No change to `native/`, the spec, `run_server.py` or `web_sota/` since 1.2.0 except
+the version, so the 1.2.0 A-J audit below still holds.
+
+### Failures and fixes
+1. CUA runs 1 and 2: 11/12, `No window found for nav click-through` (run 2 also missed
+   the window in phase 4). A manual probe found the `HandBrake MCP` Tauri window within
+   5 s every time, so it was the lookup timing, not the app. `cua_find_window` swallowed
+   its exceptions; it now logs why it gave up. Run 3: 12/12.
+
+### Verification
+- `.mcpb`: pack step 10b (clean unpack, no repo venv, as Claude Desktop runs it):
+  `STDIO OK handbrake-mcp 1.2.1, 16 tools`.
+- Frozen backend: `/health` ok, `handbrake-expert` skill present, stdio `1.2.1, 17 tools`.
+- CUA v18 on the shipped installer: 12/12, 9 pages, 31 backend requests, clean uninstall.
+
+### Open
+- Installer grew 29.6 -> 36.7 MB: PyInstaller now collects Pillow (pulled in by the
+  CUA dev dependencies added for 1.2.0; the server never imports it). Add `PIL`,
+  `pywinauto`, `pytesseract`, `comtypes` to the spec `excludes` at the next build and
+  re-run CUA.
+
 ## Build 2026-12-21 (v1.2.0)
 
 **Status:** Built and smoke-tested. Artifacts: `dist/handbrake-mcp-1.2.0-setup.exe`
