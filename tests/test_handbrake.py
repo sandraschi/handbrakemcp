@@ -255,13 +255,13 @@ class TestHandBrakeServiceUnit:
             "Progress: {\n"
             '    "Working": {\n'
             '        "ETASeconds": 12,\n'
-            '        "Progress": 0.4277777,\n'
+            '        "Progress": 0.4277777\n'
             "    }\n"
             "}\n"
             "Progress: {\n"
             '    "Working": {\n'
             '        "ETASeconds": 0,\n'
-            '        "Progress": 1.0,\n'
+            '        "Progress": 1.0\n'
             "    }\n"
             "}\n"
         )

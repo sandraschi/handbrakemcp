@@ -472,7 +472,10 @@ class HandBrakeService:
             buf = []
             if not isinstance(data, dict):
                 continue
-            prog = data.get("Progress")
+            # The "Progress:" prefix is stripped above, so `data` IS the progress
+            # object ({"State": ..., "Working": {...}}). Also accept a wrapped
+            # {"Progress": {...}} shape.
+            prog = data.get("Progress", data)
             working = prog.get("Working", {}) if isinstance(prog, dict) else {}
             val = working.get("Progress") if isinstance(working, dict) else None
             if isinstance(val, bool):
