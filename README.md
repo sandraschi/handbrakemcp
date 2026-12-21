@@ -62,7 +62,7 @@ If you don't have `just` installed:
 - ** System Status**: Real-time system health and resource monitoring
 
 ###  **MCP 2.12.0 Compliance**
-- ** 7 Core Tools**: `transcode_video`, `batch_transcode`, `get_job_status`, `cancel_job`, `get_presets`, `get_loaded_models`, `get_provider_status`
+- ** 7 Core Tools**: `transcode_video`, `batch_transcode`, `get_job_status`, `cancel_job`, `get_presets`, `scan_media`, `get_provider_status`
 - ** 5 Help Tools**: `help`, `multilevel_help`, `advanced_help`, `tool_categories`, `system_status`
 - ** Rich Documentation**: Every tool includes detailed descriptions, examples, and usage notes
 - ** Cross-references**: Related tools and workflows for enhanced discoverability
@@ -228,7 +228,7 @@ npm run dev
 
 #### **Configuration & Discovery**
 - **`get_presets`** - List all available HandBrake presets
-- **`get_loaded_models`** - MCP-compatible model discovery
+- **`scan_media`** - Inspect a source before encoding: codec, resolution, fps, HDR, audio and subtitle tracks
 - **`get_provider_status`** - Comprehensive system health and capabilities
 
 #### **Help & Documentation**

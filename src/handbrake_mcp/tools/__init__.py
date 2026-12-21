@@ -11,7 +11,6 @@ from .handbrake_tools import (
     batch_transcode,
     cancel_job,
     get_job_status,
-    get_loaded_models,
     get_presets,
     get_provider_status,
     transcode_video,

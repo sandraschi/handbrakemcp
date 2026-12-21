@@ -185,8 +185,8 @@
       "description": "Get available HandBrake presets and their configurations"
     },
     {
-      "name": "get_loaded_models",
-      "description": "Get information about loaded video processing models"
+      "name": "scan_media",
+      "description": "Inspect a source: codec, resolution, fps, HDR, audio and subtitle tracks"
     },
     {
       "name": "get_provider_status",
