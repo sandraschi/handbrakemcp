@@ -265,17 +265,17 @@ class TestHandBrakeServiceUnit:
             "    }\n"
             "}\n"
         )
-        assert HandBrakeService._extract_progress(HandBrakeService, transcript) == 100.0
+        assert HandBrakeService._extract_progress(transcript) == 100.0
 
     def test_extract_progress_ignores_noise(self):
         """Parser returns None with no complete progress block, never raises."""
         from handbrake_mcp.services.handbrake import HandBrakeService
 
-        assert HandBrakeService._extract_progress(HandBrakeService, "") is None
-        assert HandBrakeService._extract_progress(HandBrakeService, "[10:35:18] hb_init: x\n") is None
+        assert HandBrakeService._extract_progress("") is None
+        assert HandBrakeService._extract_progress("[10:35:18] hb_init: x\n") is None
         # truncated block: braces never balance
-        assert HandBrakeService._extract_progress(HandBrakeService, 'Progress: {\n    "Working": {\n') is None
-        assert HandBrakeService._extract_progress(HandBrakeService, "not json at all {{{") is None
+        assert HandBrakeService._extract_progress('Progress: {\n    "Working": {\n') is None
+        assert HandBrakeService._extract_progress("not json at all {{{") is None
 
 
 @pytest.fixture
