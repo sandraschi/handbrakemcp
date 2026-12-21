@@ -26,6 +26,7 @@ import handbrake_mcp.tools.help_tools
 import handbrake_mcp.tools.scan_tools
 import handbrake_mcp.tools.status_tools
 
+from .chat_routes import register_skill_resources
 from .transport import run_server
 
 # Set MCP instance for decorator-based tool registration
@@ -40,6 +41,9 @@ handbrake_mcp.tools.handbrake_tools.register_pending_tools()
 handbrake_mcp.tools.help_tools.register_pending_tools()
 handbrake_mcp.tools.status_tools.register_pending_tools()
 handbrake_mcp.tools.scan_tools.register_pending_tools()
+
+# Bundled skills as skill:// resources
+register_skill_resources(mcp)
 
 
 def main():

@@ -28,6 +28,8 @@ import handbrake_mcp.tools.handbrake_tools
 import handbrake_mcp.tools.help_tools
 import handbrake_mcp.tools.scan_tools
 import handbrake_mcp.tools.status_tools
+from handbrake_mcp.chat_routes import register_skill_resources
+from handbrake_mcp.chat_routes import router as chat_router
 from handbrake_mcp.core.config import settings
 from handbrake_mcp.services.notification_service import notification_service
 from handbrake_mcp.services.processing_service import processing_service
@@ -174,6 +176,10 @@ handbrake_mcp.tools.handbrake_tools.register_pending_tools()
 handbrake_mcp.tools.help_tools.register_pending_tools()
 handbrake_mcp.tools.status_tools.register_pending_tools()
 handbrake_mcp.tools.scan_tools.register_pending_tools()
+
+# Bundled skills as skill:// resources, plus the webapp chat/skills backend.
+register_skill_resources(mcp)
+app.include_router(chat_router)
 
 # =============================================================================
 # SOTA 3.2 FEATURES: SAMPLING & PROMPTS

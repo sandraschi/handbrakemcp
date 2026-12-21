@@ -1,5 +1,6 @@
 import { Bot, Download, Eraser, Send, User } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { API_BASE } from "@/lib/api";
 
 const HISTORY_KEY = "handbrake-chat-history";
 const PERSONALITY_KEY = "handbrake-chat-personality";
@@ -15,35 +16,37 @@ const PERSONALITIES: Record<string, string> = {
   Custom: "Custom prompt — editable below.",
 };
 
+// The chat advises; it does not run jobs (use the Transcode page or an MCP client for that).
 const EXAMPLE_PROMPTS = [
   {
     group: "Encoding",
     prompts: [
-      "Convert this video to H.265",
-      "What preset is best for 4K?",
-      "Set quality to RF 22",
+      "H.265 or AV1 for archiving Blu-ray rips?",
+      "What preset is best for 4K HDR?",
+      "What does RF 22 mean, and what should I use?",
     ],
   },
   {
-    group: "Presets",
+    group: "HandBrake 1.12",
     prompts: [
-      "Show me available presets",
-      "Create a custom encoding preset",
-      "Compare preset quality and speed",
+      "When should I use BM3D instead of NLMeans?",
+      "Fix quiet dialogue with loud explosions",
+      "Which settings remove banding in anime?",
     ],
   },
   {
-    group: "Batch",
+    group: "Hardware",
     prompts: [
-      "Encode all videos in this folder",
-      "Show encoding queue status",
-      "Cancel current encoding job",
+      "NVENC AV1 vs x265: quality per bit?",
+      "Keep HDR10 when encoding on an RTX GPU",
+      "Why is my 2-pass encode not faster with a GPU?",
     ],
   },
 ];
 
+// Fallback only: the real base prompt is the bundled skill from GET /api/skills.
 const SKILL_PREPROMPT =
-  "You are an assistant for HandBrake MCP — a video transcoding tool that controls HandBrake for video conversion, batch encoding, and preset management.";
+  "You are an assistant for HandBrake MCP, which drives HandBrakeCLI for video transcoding, batch encoding and preset management. You give advice; you cannot start or cancel jobs yourself.";
 
 interface Message {
   role: "user" | "assistant";
@@ -63,14 +66,18 @@ function loadHistory(): Message[] {
 function buildSystemPrompt(
   personalityId: string,
   customPrompt: string,
+  skillContent: string | null,
 ): string {
+  const base = skillContent || SKILL_PREPROMPT;
   const role = PERSONALITIES[personalityId] || PERSONALITIES["Video Engineer"];
-  if (personalityId === "Custom") return customPrompt || SKILL_PREPROMPT;
-  return `${SKILL_PREPROMPT}\n\n---\n\n## Role\n${role}`;
+  if (personalityId === "Custom")
+    return customPrompt ? `${base}\n\n---\n\n## Role\n${customPrompt}` : base;
+  return `${base}\n\n---\n\n## Role\n${role}`;
 }
 
-const CHAT_ENDPOINT = "http://127.0.0.1:10875/api/llm/chat/stream";
-const SKILLS_ENDPOINT = "http://127.0.0.1:10875/api/skills";
+const CHAT_ENDPOINT = `${API_BASE}/api/llm/chat/stream`;
+const SKILLS_ENDPOINT = `${API_BASE}/api/skills`;
+const PROVIDERS_ENDPOINT = `${API_BASE}/api/llm/providers`;
 
 export function Chat() {
   const [chat, setChat] = useState<Message[]>(() => loadHistory());
@@ -81,7 +88,9 @@ export function Chat() {
   );
   const [customPrompt, setCustomPrompt] = useState("");
   const [skillName, setSkillName] = useState<string | null>(null);
-  const [providerOk, setProviderOk] = useState(true);
+  const [skillContent, setSkillContent] = useState<string | null>(null);
+  const [providerOk, setProviderOk] = useState<boolean | null>(null);
+  const [providerError, setProviderError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: scroll on every new message by design (effect reads no values; [chat] is the trigger)
@@ -96,23 +105,31 @@ export function Chat() {
         if (r.ok) {
           const data = await r.json();
           const skills = data?.skills ?? [];
-          if (skills.length > 0) setSkillName(skills[0].name || skills[0]);
+          if (skills.length > 0) {
+            setSkillName(skills[0].name || skills[0]);
+            setSkillContent(skills[0].content || null);
+          }
         }
       } catch {
-        /* no skills */
+        /* backend down: the fallback prompt is used */
       }
     })();
   }, []);
 
+  // Provider health comes from the backend; the browser never calls Ollama directly.
   useEffect(() => {
     (async () => {
       try {
-        const r = await fetch("http://localhost:11434/api/tags", {
-          signal: AbortSignal.timeout(3000),
+        const r = await fetch(PROVIDERS_ENDPOINT, {
+          signal: AbortSignal.timeout(5000),
         });
-        setProviderOk(r.ok);
+        const data = await r.json();
+        const p = data?.providers?.[0];
+        setProviderOk(Boolean(p?.available));
+        setProviderError(p?.error ?? null);
       } catch {
-        /* stays optimistic */
+        setProviderOk(false);
+        setProviderError("Backend not reachable");
       }
     })();
   }, []);
@@ -135,7 +152,7 @@ export function Chat() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             prompt: text.trim(),
-            system: buildSystemPrompt(personality, customPrompt),
+            system: buildSystemPrompt(personality, customPrompt, skillContent),
             messages: chat
               .slice(-20)
               .map((m) => ({ role: m.role, content: m.content })),
@@ -153,7 +170,8 @@ export function Chat() {
         const reader = r.body.getReader();
         const decoder = new TextDecoder();
         let buffer = "";
-        while (true) {
+        let streamError: string | null = null;
+        while (!streamError) {
           const { done, value } = await reader.read();
           if (done) break;
           buffer += decoder.decode(value, { stream: true });
@@ -163,22 +181,28 @@ export function Chat() {
             if (!line.startsWith("data: ")) continue;
             const data = line.slice(6).trim();
             if (data === "[DONE]") break;
+            let parsed: { c?: string; error?: string };
             try {
-              const parsed = JSON.parse(data);
-              if (parsed.c) {
-                partial.content += parsed.c;
-                setChat((prev) => {
-                  const c = [...prev];
-                  c[c.length - 1] = { ...partial };
-                  return c;
-                });
-              }
-              if (parsed.error) throw new Error(parsed.error);
+              parsed = JSON.parse(data);
             } catch {
-              /* skip */
+              continue; // malformed chunk
+            }
+            if (parsed.error) {
+              streamError = parsed.error;
+              break;
+            }
+            if (parsed.c) {
+              partial.content += parsed.c;
+              setChat((prev) => {
+                const c = [...prev];
+                c[c.length - 1] = { ...partial };
+                return c;
+              });
             }
           }
         }
+        // Backend errors (no model loaded, Ollama down) reach the user as a message.
+        if (streamError) throw new Error(streamError);
         const final = [...chat, userMsg, { ...partial }].slice(-MAX_HISTORY);
         setChat(final);
         localStorage.setItem(HISTORY_KEY, JSON.stringify(final));
@@ -197,7 +221,7 @@ export function Chat() {
       }
       setStreaming(false);
     },
-    [chat, streaming, personality, customPrompt],
+    [chat, streaming, personality, customPrompt, skillContent],
   );
 
   const handleSend = () => {
@@ -240,11 +264,21 @@ export function Chat() {
           )}
         </div>
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 text-xs text-zinc-500">
+          <div
+            data-testid="provider-status"
+            className="flex items-center gap-1.5 text-xs text-zinc-500"
+            title={providerError ?? undefined}
+          >
             <div
-              className={`w-1.5 h-1.5 rounded-full ${providerOk ? "bg-green-500" : "bg-red-500"}`}
+              className={`w-1.5 h-1.5 rounded-full ${providerOk === null ? "bg-zinc-500" : providerOk ? "bg-green-500" : "bg-red-500"}`}
             />
-            <span>{providerOk ? "Ollama" : "offline"}</span>
+            <span>
+              {providerOk === null
+                ? "checking"
+                : providerOk
+                  ? "Ollama"
+                  : "Ollama offline"}
+            </span>
           </div>
           <select
             data-testid="personality-select"
