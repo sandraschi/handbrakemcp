@@ -907,18 +907,8 @@ async def get_provider_status() -> dict[str, Any]:
         supported_presets = await handbrake_service.get_presets()
         active_jobs = len([job for job in handbrake_service.jobs.values() if job.status == "processing"])
 
-        # Get server version from pyproject.toml
-        server_version = "unknown"
-        try:
-            pyproject_path = Path(__file__).parent.parent.parent / "pyproject.toml"
-            if pyproject_path.exists():
-                import tomllib
-
-                with open(pyproject_path, "rb") as f:
-                    data = tomllib.load(f)
-                    server_version = data.get("project", {}).get("version", "unknown")
-        except Exception as e:
-            logger.warning(f"Could not read version from pyproject.toml: {e}")
+        # Package version (the old pyproject lookup resolved to src/ and always said "unknown")
+        from handbrake_mcp import __version__ as server_version
 
         # Get system information
         system_info = f"{os.name} {sys.platform}"

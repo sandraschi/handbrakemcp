@@ -19,6 +19,7 @@ import psutil
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastmcp import FastMCP
+from fastmcp import __version__ as _fastmcp_version
 from fastmcp.server import create_proxy
 
 import handbrake_mcp.tools.agentic_workflow
@@ -28,6 +29,7 @@ import handbrake_mcp.tools.handbrake_tools
 import handbrake_mcp.tools.help_tools
 import handbrake_mcp.tools.scan_tools
 import handbrake_mcp.tools.status_tools
+from handbrake_mcp import __version__
 from handbrake_mcp.chat_routes import register_skill_resources
 from handbrake_mcp.chat_routes import router as chat_router
 from handbrake_mcp.core.config import settings
@@ -142,7 +144,7 @@ async def app_lifespan(app_instance: FastAPI):
 app = FastAPI(
     title="HandBrake MCP SOTA Bridge",
     description="Universal media ingestion engine with Agentic Workflows",
-    version="1.0.0",
+    version=__version__,
     lifespan=app_lifespan,
 )
 
@@ -217,7 +219,7 @@ async def get_capabilities():
 
     return {
         "status": "ok",
-        "server": {"name": "handbrake-mcp", "version": "1.0.0", "fastmcp": "3.2.0"},
+        "server": {"name": "handbrake-mcp", "version": __version__, "fastmcp": _fastmcp_version},
         "tool_surface": {
             "total": len(tools),
             "portmanteau_count": 3,
@@ -251,7 +253,7 @@ async def diagnostics():
     return {
         "status": "ok",
         "server": "handbrake-mcp",
-        "version": "1.1.1",
+        "version": __version__,
         "uptime_seconds": 0,
         "tool_count": len(tools),
         "tools": [{"name": t.name} for t in tools],
@@ -332,7 +334,7 @@ async def health():
     return {
         "status": "ok",
         "server": "handbrake-mcp",
-        "version": "1.1.1",
+        "version": __version__,
         "tool_count": len(tools),
         "handbrake": {
             "cli_available": cli["available"],

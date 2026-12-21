@@ -5,7 +5,7 @@ from the code again:
 
 - the live tool list (``await mcp.list_tools()``: names, descriptions,
   parameters, annotations, docstrings), and
-- the bundled skill ``skills/handbrake-expert/SKILL.md`` for the guides
+- the bundled skill ``handbrake_mcp/skills/handbrake-expert/SKILL.md`` for the guides
   (workflows, filters, troubleshooting).
 
 The previous version read a ``@tool_documentation`` registry that no tool
@@ -292,7 +292,7 @@ async def get_advanced_help(
         str, Field(default="overview", description='Guide kind: "overview"|"examples"|"troubleshooting"|"performance"')
     ] = "overview",
 ) -> str:
-    """Guides taken from skills/handbrake-expert/SKILL.md (one source for chat, MCP and docs).
+    """Guides taken from handbrake_mcp/skills/handbrake-expert/SKILL.md (one source for chat, MCP and docs).
 
     ## Return Format
     Markdown: the matching skill sections; with tool_name, that tool's full help first.

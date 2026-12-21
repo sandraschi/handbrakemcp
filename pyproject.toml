@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "handbrake-mcp"
-version = "1.1.1"
+version = "1.2.0"
 description = "HandBrake MCP Server for video transcoding"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -54,6 +54,9 @@ handbrake-mcp = "handbrake_mcp.server:run"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+handbrake_mcp = ["skills/*/SKILL.md"]
 
 [tool.black]
 line-length = 120

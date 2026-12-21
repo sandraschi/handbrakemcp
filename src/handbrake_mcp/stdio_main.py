@@ -4,6 +4,7 @@ import logging
 
 from fastmcp import FastMCP
 
+from handbrake_mcp import __version__
 from handbrake_mcp.core.config import settings
 
 # Configure logging
@@ -16,7 +17,7 @@ logger = logging.getLogger(__name__)
 # Initialize FastMCP
 mcp = FastMCP(
     name="handbrake-mcp",
-    version="0.1.0",
+    version=__version__,
 )
 
 # Import MCP tools modules first

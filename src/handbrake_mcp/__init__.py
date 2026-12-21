@@ -1,4 +1,6 @@
-"""HandBrake MCP Server - A FastMCP 2.12.0 compliant server for video transcoding."""
+"""HandBrake MCP Server: video transcoding through HandBrakeCLI over MCP."""
 
-__version__ = "0.1.0"
+# Single source of the server version: pyproject.toml, manifest.json,
+# mcpb/manifest.json and native/ must match (tests/test_version.py checks).
+__version__ = "1.2.0"
 __all__ = ["__version__"]

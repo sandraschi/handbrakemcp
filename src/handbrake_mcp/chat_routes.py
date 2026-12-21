@@ -33,7 +33,9 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
-SKILLS_DIR = Path(__file__).resolve().parents[2] / "skills"
+# Inside the package so pip installs, the .mcpb bundle and the PyInstaller
+# backend all carry it (repo-root skills/ was in none of them).
+SKILLS_DIR = Path(__file__).resolve().parent / "skills"
 
 
 def _ollama_base() -> str:
