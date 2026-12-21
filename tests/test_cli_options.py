@@ -63,7 +63,7 @@ def test_sanitize_raises_listing_every_problem():
     svc = HandBrakeService.__new__(HandBrakeService)
     svc._max_option_value_length = 1000
     with pytest.raises(ValueError) as exc:
-        svc._sanitize_options({"use-nvenc": True, "deband": "medium", "quality": 22}, "1.11.2")
+        svc._sanitize_options({"use-nvenc": True, "deband": True, "quality": 22}, "1.11.2")
     msg = str(exc.value)
     assert "use-nvenc" in msg and "deband" in msg and "quality" not in msg
 
@@ -71,5 +71,5 @@ def test_sanitize_raises_listing_every_problem():
 def test_sanitize_accepts_valid_and_strips_dashes():
     svc = HandBrakeService.__new__(HandBrakeService)
     svc._max_option_value_length = 1000
-    out = svc._sanitize_options({"--encoder": "nvenc_av1", "quality": 30, "deband": "medium"}, "1.12.0")
-    assert out == {"encoder": "nvenc_av1", "quality": 30, "deband": "medium"}
+    out = svc._sanitize_options({"--encoder": "nvenc_av1", "quality": 30, "bm3d": "medium"}, "1.12.0")
+    assert out == {"encoder": "nvenc_av1", "quality": 30, "bm3d": "medium"}

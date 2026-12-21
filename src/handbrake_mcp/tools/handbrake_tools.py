@@ -87,7 +87,8 @@ async def transcode_video(
             default=None,
             description=(
                 "Extra HandBrakeCLI long options without dashes, overriding the preset, e.g. "
-                '{"encoder": "nvenc_av1", "quality": 30, "deband": "medium", "loudnorm": ""}. '
+                '{"encoder": "nvenc_av1", "quality": 30, "deband": true, "bm3d": "medium", "loudnorm": true}. '
+                "true = the filter's default preset. "
                 "Unknown options are rejected with a reason. Video filters (1.12+): bm3d, deband; "
                 "audio filters (1.12+, comma-separated per track): adeclick, adeclip, afftdn, anlmeans, "
                 "agate, acompressor, alimiter, dialoguenhance, crossfeed, stereowiden, loudnorm."
