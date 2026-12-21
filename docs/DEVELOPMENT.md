@@ -3,6 +3,17 @@
 Build, test and release commands for handbrake-mcp. End-user install steps are in
 [INSTALL.md](../INSTALL.md) and the README's Download section.
 
+## From source
+
+```powershell
+git clone https://github.com/sandraschi/handbrake-mcp
+cd handbrake-mcp
+just
+```
+
+This opens an interactive dashboard showing all available commands. Run `just bootstrap`
+to install dependencies, then `just serve` or `just dev` to start.
+
 ## Gates
 
 ```powershell

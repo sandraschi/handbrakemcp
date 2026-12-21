@@ -70,13 +70,8 @@ server knows the 1.12 option set:
 
 ## Quick Start
 
-```powershell
-git clone https://github.com/sandraschi/handbrake-mcp
-cd handbrake-mcp
-just
-```
-
-This opens an interactive dashboard showing all available commands. Run `just bootstrap` to install dependencies, then `just serve` or `just dev` to start.
+Use the [Download](#download-120) above. To run from source instead (the `just`
+dashboard, `just bootstrap`, `just serve`), see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#from-source).
 
 ### Manual Setup
 
