@@ -9,18 +9,18 @@ import { useBackendStatus } from "@/lib/use-backend-status";
 export function Topbar() {
   const { backendOk } = useBackendStatus();
   return (
-    <header className="flex h-14 items-center justify-between border-b border-slate-800 bg-slate-950/50 px-6 backdrop-blur-xl">
-      <div className="flex items-center gap-4">
+    <header className="flex h-14 items-center justify-between border-b border-slate-800 bg-slate-950/50 px-3 backdrop-blur-xl md:px-6">
+      <div className="hidden items-center gap-4 md:flex">
         <h1 className="text-sm font-medium text-slate-400">
           Navigation / <span className="text-slate-100">Control Center</span>
         </h1>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="ml-auto flex items-center gap-2">
         {/* System Status Indicator */}
         <div
           className={cn(
-            "mr-4 flex items-center gap-2 rounded-full border px-3 py-1 text-xs",
+            "flex items-center gap-2 whitespace-nowrap rounded-full md:mr-4 border px-3 py-1 text-xs",
             backendOk
               ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
               : backendOk === false

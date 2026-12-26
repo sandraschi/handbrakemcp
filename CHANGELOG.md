@@ -24,6 +24,7 @@
   installed app (11274) they stayed empty.
 - The top bar said "System Online" even when the backend was down.
 - `search_tools` ranks tools whose description matches above mere docstring mentions.
+- Phone width: the sidebar starts as an icon rail and opens over the page.
 
 ## [1.2.1] - 2026-12-21
 

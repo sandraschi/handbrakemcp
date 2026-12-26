@@ -40,8 +40,8 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   return (
     <aside
       className={cn(
-        "relative flex flex-col border-r border-slate-800 bg-slate-950/50 backdrop-blur-xl transition-all duration-300 ease-in-out",
-        collapsed ? "w-16" : "w-64",
+        "relative flex flex-col border-r border-slate-800 bg-slate-950 transition-all duration-300 ease-in-out",
+        collapsed ? "w-16" : "w-64 shrink-0",
       )}
     >
       <div className="flex h-16 items-center border-b border-slate-800 px-4">
