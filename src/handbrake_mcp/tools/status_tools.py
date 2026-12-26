@@ -76,6 +76,7 @@ async def get_system_status() -> str:
     import psutil
 
     from handbrake_mcp import __version__
+    from handbrake_mcp.services.ffmpeg import get_ffmpeg_service
     from handbrake_mcp.services.handbrake import HandBrakeError, get_handbrake_service, probe_handbrake_cli
 
     probe = probe_handbrake_cli()
@@ -95,6 +96,7 @@ async def get_system_status() -> str:
         except HandBrakeError as e:
             cli_line = f"error: {e}"
 
+    ff = await get_ffmpeg_service().status()
     categories = await get_tool_categories()
     mem = psutil.virtual_memory().percent
     lines = [
@@ -107,6 +109,9 @@ async def get_system_status() -> str:
         f"- {cli_line}",
         f"- GUI installed: {probe['gui_present']}",
         f"- Jobs: {jobs_line}",
+        "",
+        "## ffmpeg",
+        f"- {ff['version']} at {ff['path']}" if ff["available"] else f"- not found. {ff['hint']}",
         "",
         f"## Tools ({sum(len(v) for v in categories.values())})",
         *[f"- {c}: {', '.join(names)}" for c, names in categories.items()],

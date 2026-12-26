@@ -3,12 +3,13 @@ import { Activity, Cpu, HardDrive, Zap } from "lucide-react";
 import { cn } from "@/common/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { API_BASE } from "@/lib/api";
 
 export function Status() {
   const { data, isLoading } = useQuery({
     queryKey: ["health"],
     queryFn: async () => {
-      const resp = await fetch("http://127.0.0.1:10875/health");
+      const resp = await fetch(`${API_BASE}/health`);
       return resp.json();
     },
     refetchInterval: 2000,
@@ -17,7 +18,7 @@ export function Status() {
   const { data: jobsData } = useQuery({
     queryKey: ["jobs"],
     queryFn: async () => {
-      const resp = await fetch("http://127.0.0.1:10875/api/jobs");
+      const resp = await fetch(`${API_BASE}/api/jobs`);
       return resp.json();
     },
     refetchInterval: 1000, // Faster updates for jobs

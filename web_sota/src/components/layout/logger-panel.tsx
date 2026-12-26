@@ -7,6 +7,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { API_BASE } from "@/lib/api";
 
 export function LoggerPanel() {
   const [expanded, setExpanded] = useState(false);
@@ -28,7 +29,7 @@ export function LoggerPanel() {
 
     const checkStatus = async () => {
       try {
-        const res = await fetch("http://127.0.0.1:10875/health");
+        const res = await fetch(`${API_BASE}/health`);
         if (res.ok) {
           setStatus("online");
           addLog("Backend connected successfully", "info");

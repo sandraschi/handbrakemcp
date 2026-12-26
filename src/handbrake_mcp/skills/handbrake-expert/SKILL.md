@@ -1,6 +1,6 @@
 ---
 name: handbrake-expert
-description: Expert video transcoding with HandBrakeCLI 1.12 - scan sources, transcode with filters, batch, monitor, optimize for devices, troubleshoot
+description: Expert video transcoding with HandBrakeCLI 1.12 and lossless edits with ffmpeg - scan, transcode with filters, batch, trim, join, remux, audio, subtitles, monitor, troubleshoot
 ---
 
 # HandBrake Expert Skill
@@ -16,6 +16,8 @@ assistant only advises and cannot start or cancel jobs.
   languages or interlacing; read them.
 - Single file or a defined list -> `transcode_video` / `batch_transcode` directly.
   Do NOT invoke the agentic workflow for something one tool call answers.
+- Cut, join, new container, audio, subtitles, stills, GIF -> `ffmpeg_ops`, not
+  a transcode.
 - Vague multi-step goal ("make my library iPad-ready") ->
   `handbrake_agentic_workflow(goal)` for a sampled plan, then execute it.
 - Fleet maintenance, launcher, or packaging questions -> repo docs
@@ -28,6 +30,8 @@ assistant only advises and cannot start or cancel jobs.
 | `scan_media` | `(input_path, title=0)` | `{success, message, titles[{video{codec,width,height,fps,bit_depth,hdr,bt2020,interlace_detected,crop}, audio[...], subtitles[...], chapters, duration_seconds}]}` |
 | `transcode_video` | `(input_path, output_path, preset?, options?)` | `TranscodeResponse(job_id, status, ...)` |
 | `batch_transcode` | `(jobs[{input_path, output_path, preset?, options?}], default_preset?)` | `list[TranscodeResponse]`, one per job |
+| `ffmpeg_probe` | `(input_path)` | `{success, message, container, duration_seconds, video[...], audio[...], subtitles[...]}` for any media file |
+| `ffmpeg_ops` | `(operation, input_path, output_path?, ...)` | `{success, status, job_id, output_path, warnings, command}`; see "ffmpeg edits" |
 | `get_job_status` | `(job_id)` | `JobStatusResponse(status, progress 0-100, ...)` |
 | `cancel_job` | `(job_id)` | `bool` |
 | `get_presets` | `()` | `list[str]` preset names |
@@ -132,6 +136,45 @@ await transcode_video(
 
 Audio filter values are per audio track, comma-separated; an empty entry
 leaves that track alone: `"loudnorm": "default,"` = track 1 only.
+
+## ffmpeg edits (`ffmpeg_ops`)
+
+Use HandBrake to change how a video is encoded; use `ffmpeg_ops` to cut,
+join, repackage or take parts out. Most operations copy the streams, so they
+take seconds and lose no quality.
+
+| Operation | Needs | Optional | Result |
+|---|---|---|---|
+| `trim` | `start` and/or `end` or `duration` | `precise` | one part of the file |
+| `join` | `append` (list, in order) | | files with identical streams as one |
+| `remux` | `container` mp4/mkv/mov/webm | | same streams, new container |
+| `extract_audio` | | `track`, `format` copy/mp3/aac/opus/flac/wav | one audio track |
+| `normalize_audio` | | `track`, `loudness` (LUFS, -16) | even loudness, video copied |
+| `extract_subtitles` | | `track`, `format` srt/ass/vtt | subtitle file (PGS: `.sup`) |
+| `add_subtitles` | `subtitle_path` | `language` | selectable subtitle track |
+| `frame` | | `start` | one still |
+| `contact_sheet` | | `columns`, `rows`, `width` | grid of stills |
+| `gif` | | `start`, `end`/`duration`, `fps`, `width` | animated GIF, 60 s at most |
+
+```python
+await ffmpeg_probe("/videos/talk.mkv")  # tracks and codecs of any media file
+await ffmpeg_ops("trim", "/videos/talk.mkv", start="00:01:30", end="00:04:00")
+await ffmpeg_ops("remux", "/videos/talk.mkv", container="mp4")  # instead of a re-encode
+await ffmpeg_ops("extract_audio", "/videos/talk.mkv", track=2, format="mp3")
+```
+
+- A lossless `trim` starts at an earlier keyframe, often up to a few seconds
+  early. `precise=true` is exact and re-encodes.
+- `join` refuses files that differ in codec, size, frame rate or audio; run
+  them through `transcode_video` with one preset first.
+- Read `warnings` in the result: they name dropped tracks. Tell the user.
+- Without `output_path` a new name next to the source is used. Existing files
+  are only replaced with `overwrite=true`, the source never.
+- `dry_run=true` returns the command without running it.
+- Jobs longer than `wait_seconds` (15) return `status="processing"`; follow
+  them with `get_job_status(job_id)`, stop them with `cancel_job(job_id)`.
+- ffmpeg is a separate install: `winget install -e --id Gyan.FFmpeg`. Without
+  it only these two tools are unavailable.
 
 ## HandBrake 1.12 filters (CLI preset names from libhb)
 

@@ -4,6 +4,8 @@ from typing import Annotated
 from fastmcp import Context, FastMCP
 from pydantic import Field
 
+from handbrake_mcp import INSTRUCTIONS
+
 logger = logging.getLogger(__name__)
 
 
@@ -37,30 +39,21 @@ def set_mcp_instance(mcp: FastMCP):
             ctx: FastMCP Context for sampling and logging.
         """
         logger.info(f"[WORKFLOW] Starting agentic workflow for goal: {goal}")
-        ctx.info(f"Analyzing goal: {goal}")
+        await ctx.info(f"Analyzing goal: {goal}")
 
-        # Step 1: Request a plan from the host via sampling
+        # Request a plan from the host via sampling
         prompt = (
-            f"I am a HandBrake MCP agent. The user goal is: '{goal}'. "
-            f"Suggest a step-by-step plan using available tools (handbrake_ops, help_ops, status_ops). "
-            f"Specify presets and target paths if applicable."
+            f"The user goal is: '{goal}'. Suggest a step-by-step plan using only these tools:\n{INSTRUCTIONS}\n"
+            f"Specify presets, parameters and target paths where they apply."
         )
-
-        ctx.report_progress(10, 100)
-        plan_response = await ctx.sample(prompt=prompt, max_tokens=1024)
-
-        if not plan_response:
+        plan_text = (await ctx.sample(prompt, max_tokens=1024)).text
+        if not plan_text:
             return "Failed to generate an agentic plan via sampling."
 
-        plan_text = plan_response[0].text if hasattr(plan_response[0], "text") else str(plan_response[0])
-
-        ctx.info(f"Generated Plan: {plan_text}")
-        ctx.report_progress(50, 100)
-
-        # In a real SOTA implementation, the agent would then loop through the plan
-        # and execute the tools. For this v13.1 upgrade, we demonstrate the capability.
-
-        return f"### Agentic Plan for: {goal}\n\n{plan_text}\n\n*Execute the plan with scan_media, then transcode_video or batch_transcode.*"
+        return (
+            f"### Agentic Plan for: {goal}\n\n{plan_text}\n\n"
+            "*This is a plan only; nothing has run. Carry it out with the tools it names.*"
+        )
 
     @mcp.tool()
     async def handbrake_optimize_library(
@@ -80,11 +73,9 @@ def set_mcp_instance(mcp: FastMCP):
         ## Examples
         `handbrake_optimize_library("D:/Videos", "Apple TV 4K")` → optimization strategy.
         """
-        ctx.info(f"Finding optimal preset for {target_device}...")
+        await ctx.info(f"Finding optimal preset for {target_device}...")
 
         prompt = f"What is the best HandBrake preset and CRF for {target_device} in 2026?"
-        guidance = await ctx.sample(prompt=prompt)
-
-        guidance_text = guidance[0].text if hasattr(guidance[0], "text") else str(guidance[0])
+        guidance_text = (await ctx.sample(prompt)).text or "The client returned no guidance."
 
         return f"Optimization strategy for {target_device} in {source_dir}:\n\n{guidance_text}"

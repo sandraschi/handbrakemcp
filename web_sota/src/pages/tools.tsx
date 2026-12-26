@@ -1,12 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { Box, ChevronRight, Search, Wrench } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { API_BASE } from "@/lib/api";
 
 export function Tools() {
   const { data: toolsData, isLoading } = useQuery({
     queryKey: ["tools"],
     queryFn: async () => {
-      const resp = await fetch("http://127.0.0.1:10875/api/tools");
+      const resp = await fetch(`${API_BASE}/api/tools`);
       return resp.json();
     },
   });

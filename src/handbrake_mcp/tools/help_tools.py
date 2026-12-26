@@ -25,7 +25,8 @@ _pending_tools: list = []
 # Display grouping. Tools not listed here still appear, under "other".
 CATEGORIES: dict[str, list[str]] = {
     "transcoding": ["transcode_video", "batch_transcode"],
-    "inspection": ["scan_media", "get_presets"],
+    "inspection": ["scan_media", "ffmpeg_probe", "get_presets"],
+    "editing": ["ffmpeg_ops"],
     "jobs": ["get_job_status", "cancel_job"],
     "status": ["get_provider_status", "system_status", "show_status_card"],
     "agentic": ["handbrake_agentic_workflow", "handbrake_optimize_library"],
@@ -36,7 +37,7 @@ CATEGORIES: dict[str, list[str]] = {
 # advanced_help guide kind -> SKILL.md "## " section titles (prefix match).
 GUIDES: dict[str, list[str]] = {
     "overview": ["Agent routing", "`options`"],
-    "examples": ["Workflows"],
+    "examples": ["Workflows", "ffmpeg edits"],
     "troubleshooting": ["Errors and recovery", "Troubleshooting"],
     "performance": ["Human guidance", "HandBrake 1.12 filters"],
 }
@@ -219,7 +220,9 @@ async def search_tools(
             + [_docstring(t)]
         ).lower()
         if all(w in hay for w in words):
-            hits.append((0 if any(w in name.lower() for w in words) else 1, name))
+            description = (t.description or "").lower()
+            rank = 0 if any(w in name.lower() for w in words) else 1 if any(w in description for w in words) else 2
+            hits.append((rank, name))
     return [n for _, n in sorted(hits)]
 
 
