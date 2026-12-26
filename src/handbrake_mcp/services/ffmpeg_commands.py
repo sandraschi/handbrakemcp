@@ -286,7 +286,7 @@ def _trim(src: Path, out: Path, probe: dict[str, Any], p: dict[str, Any]) -> Pla
         if start and probe["video"]:
             warnings.append(
                 "Lossless cut: the start snaps back to the previous keyframe, often up to a few seconds early. "
-                "Use precise=true for an exact cut (re-encodes)."
+                "An exact cut (precise=true) re-encodes."
             )
     total = probe["duration_seconds"]
     length = (end - start) if end is not None else (total - start if total else None)

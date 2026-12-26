@@ -8,12 +8,14 @@ import {
   Video,
 } from "lucide-react";
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { FileBrowser } from "@/components/FileBrowser";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { API_BASE } from "@/lib/api";
+import type { PageState } from "@/lib/media";
 
 const ENCODERS = [
   "x264",
@@ -48,7 +50,8 @@ type PickerTarget = "input" | "output" | null;
 
 export function Transcode() {
   const queryClient = useQueryClient();
-  const [inputPath, setInputPath] = useState("");
+  const state = useLocation().state as PageState;
+  const [inputPath, setInputPath] = useState(state?.input ?? "");
   const [outputPath, setOutputPath] = useState("");
   const [selectedPreset, setSelectedPreset] = useState("Fast 1080p30");
   const [successMessage, setSuccessMessage] = useState<string | null>(null);

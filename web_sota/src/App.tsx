@@ -10,6 +10,7 @@ import { useZoom } from "@/lib/use-zoom";
 import { Apps } from "@/pages/apps";
 import { Chat } from "@/pages/chat";
 import { Dashboard } from "@/pages/dashboard";
+import { Edit } from "@/pages/edit";
 import { Help } from "@/pages/help";
 import Logging from "@/pages/Logging";
 import { Settings } from "@/pages/settings";
@@ -37,6 +38,7 @@ function App() {
             <Route path="/tools" element={<Tools />} />
             <Route path="/status" element={<Status />} />
             <Route path="/transcode" element={<Transcode />} />
+            <Route path="/edit" element={<Edit />} />
             <Route path="/chat" element={<Chat />} />
             <Route path="/help" element={<Help />} />
             <Route path="/apps" element={<Apps />} />

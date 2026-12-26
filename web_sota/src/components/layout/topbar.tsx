@@ -3,8 +3,11 @@
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { ExternalLink, HelpCircle, LayoutGrid } from "lucide-react";
 import { APPS_CATALOG, type FleetMember } from "@/common/apps-catalog";
+import { cn } from "@/common/utils";
+import { useBackendStatus } from "@/lib/use-backend-status";
 
 export function Topbar() {
+  const { backendOk } = useBackendStatus();
   return (
     <header className="flex h-14 items-center justify-between border-b border-slate-800 bg-slate-950/50 px-6 backdrop-blur-xl">
       <div className="flex items-center gap-4">
@@ -15,12 +18,22 @@ export function Topbar() {
 
       <div className="flex items-center gap-2">
         {/* System Status Indicator */}
-        <div className="mr-4 flex items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1 text-xs text-emerald-500 border border-emerald-500/20">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
-          </span>
-          System Online
+        <div
+          className={cn(
+            "mr-4 flex items-center gap-2 rounded-full border px-3 py-1 text-xs",
+            backendOk
+              ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
+              : backendOk === false
+                ? "border-red-500/30 bg-red-500/10 text-red-400"
+                : "border-slate-700 text-slate-400",
+          )}
+        >
+          <span className="h-2 w-2 rounded-full bg-current" />
+          {backendOk
+            ? "System Online"
+            : backendOk === false
+              ? "Backend offline"
+              : "Connecting..."}
         </div>
 
         {/* Global Apps Navigation */}
