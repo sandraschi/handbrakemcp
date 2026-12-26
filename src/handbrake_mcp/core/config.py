@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     )
     default_preset: str = "Fast 1080p30"
 
+    # ffmpeg (optional, for ffmpeg_ops). ffprobe is looked up next to it.
+    ffmpeg_path: str = "ffmpeg"
+
     # Watch folder configuration.
     # List fields are NoDecode: pydantic-settings would otherwise JSON-decode the
     # env value before any validator runs, and the .mcpb passes comma strings and

@@ -25,16 +25,19 @@ from fastmcp.server import create_proxy
 import handbrake_mcp.tools.agentic_workflow
 
 # Import tools for registration
+import handbrake_mcp.tools.ffmpeg_tools
 import handbrake_mcp.tools.handbrake_tools
 import handbrake_mcp.tools.help_tools
 import handbrake_mcp.tools.scan_tools
 import handbrake_mcp.tools.status_tools
-from handbrake_mcp import __version__
+from handbrake_mcp import INSTRUCTIONS, __version__
 from handbrake_mcp.chat_routes import register_skill_resources
 from handbrake_mcp.chat_routes import router as chat_router
 from handbrake_mcp.core.config import settings
+from handbrake_mcp.ffmpeg_routes import router as ffmpeg_router
 from handbrake_mcp.request_log import record_request
 from handbrake_mcp.request_log import router as request_log_router
+from handbrake_mcp.services.ffmpeg import get_ffmpeg_service
 from handbrake_mcp.services.notification_service import notification_service
 from handbrake_mcp.services.processing_service import processing_service
 from handbrake_mcp.services.watch_service import watch_service
@@ -102,19 +105,7 @@ mcp = FastMCP(
     "HandBrake MCP",
     version=__version__,
     lifespan=lifespan,
-    instructions="""You are HandBrake MCP, an automation server for video transcoding on Windows.
-
-FEATURES:
-- Conversational tool returns for natural AI interaction
-- Sampling capabilities for agentic workflows (SEP-1577)
-- Dual-mode transport support (stdio/HTTP)
-- Automated folder watching and processing
-
-USAGE:
-1. Use help_ops() to discover available transcoding presets.
-2. Use handbrake_ops("transcode", ...) to convert files.
-3. Use status_ops() to monitor active encoding jobs.
-""",
+    instructions=INSTRUCTIONS,
 )
 
 # MCP Bridge: proxy tools from other MCP servers via MCP_BRIDGE_URLS
@@ -181,10 +172,12 @@ handbrake_mcp.tools.handbrake_tools.register_pending_tools()
 handbrake_mcp.tools.help_tools.register_pending_tools()
 handbrake_mcp.tools.status_tools.register_pending_tools()
 handbrake_mcp.tools.scan_tools.register_pending_tools()
+handbrake_mcp.tools.ffmpeg_tools.register(mcp)
 
 # Bundled skills as skill:// resources, plus the webapp chat/skills backend.
 register_skill_resources(mcp)
 app.include_router(chat_router)
+app.include_router(ffmpeg_router)
 
 # Backend-receipt oracle for the installer CUA smoke test.
 app.middleware("http")(record_request)
@@ -229,10 +222,10 @@ async def get_capabilities():
         "server": {"name": "handbrake-mcp", "version": __version__, "fastmcp": _fastmcp_version},
         "tool_surface": {
             "total": len(tools),
-            "portmanteau_count": 3,
-            "atomic_count": 0,
-            "portmanteau_tools": ["handbrake_ops", "status_ops", "help_ops"],
-            "atomic_tools": [],
+            "portmanteau_count": 1,
+            "atomic_count": len(tools) - 1,
+            "portmanteau_tools": ["ffmpeg_ops"],
+            "atomic_tools": sorted(t.name for t in tools if t.name != "ffmpeg_ops"),
         },
         "features": {"sampling": True, "agentic_workflows": True, "prompts": True, "resources": False, "skills": True},
         "inventory": {
@@ -357,6 +350,7 @@ async def health():
                 else None
             ),
         },
+        "ffmpeg": await get_ffmpeg_service().status(),
         "system": {
             "cpu_percent": cpu_percent,
             "memory": {"percent": memory.percent, "available_gb": round(memory.available / (1024**3), 2)},
@@ -399,31 +393,6 @@ async def get_presets():
     except Exception as e:
         logger.error(f"Failed to fetch presets: {e}")
         return {"status": "error", "message": str(e), "presets": ["Fast 1080p30", "HQ 1080p30 Surround"]}
-
-
-@app.get("/api/jobs")
-async def list_jobs():
-    """Return the status of all current transcoding jobs."""
-    try:
-        from handbrake_mcp.services.handbrake import get_handbrake_service
-
-        hb = get_handbrake_service()
-        job_list = []
-        for _job_id, job in hb.jobs.items():
-            job_list.append(
-                {
-                    "job_id": job.job_id,
-                    "input": str(job.input_path),
-                    "output": str(job.output_path),
-                    "preset": job.preset,
-                    "status": job.status,
-                    "progress": job.progress,
-                    "error": job.error,
-                }
-            )
-        return {"status": "ok", "jobs": job_list}
-    except Exception as e:
-        return _error_response("list_jobs", e, extra={"status": "error"})
 
 
 @app.get("/api/logs")

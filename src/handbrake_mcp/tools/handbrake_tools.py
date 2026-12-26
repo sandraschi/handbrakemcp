@@ -18,10 +18,20 @@ from typing import Annotated, Any
 from pydantic import Field
 
 from handbrake_mcp.core.config import settings
+from handbrake_mcp.services.ffmpeg import get_ffmpeg_service
 from handbrake_mcp.services.handbrake import get_handbrake_service
 from handbrake_mcp.tools.utility_tools import JobStatusResponse, TranscodeResponse, _error_response
 
 logger = logging.getLogger(__name__)
+
+
+async def cancel_any_job(job_id: str) -> bool:
+    """Cancel an ffmpeg or HandBrake job by id."""
+    ffmpeg = get_ffmpeg_service()
+    if job_id in ffmpeg.jobs:
+        return await ffmpeg.cancel(job_id)
+    return await get_handbrake_service().cancel_job(job_id)
+
 
 # Import MCP instance for decorator registration
 # This will be set by the registration system
@@ -495,7 +505,7 @@ async def get_job_status(
         - cancel_job: For stopping running jobs
         - get_provider_status: For system-wide status information
     """
-    job = await get_handbrake_service().get_job_status(job_id)
+    job = get_ffmpeg_service().jobs.get(job_id) or await get_handbrake_service().get_job_status(job_id)
     if not job:
         return JobStatusResponse(
             job_id=job_id,
@@ -624,7 +634,7 @@ async def cancel_job(
         - get_job_status: For checking job status before/after cancellation
         - get_provider_status: For checking active job counts
     """
-    return await get_handbrake_service().cancel_job(job_id)
+    return await cancel_any_job(job_id)
 
 
 @tool(

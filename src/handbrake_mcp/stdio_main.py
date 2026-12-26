@@ -4,7 +4,7 @@ import logging
 
 from fastmcp import FastMCP
 
-from handbrake_mcp import __version__
+from handbrake_mcp import INSTRUCTIONS, __version__
 from handbrake_mcp.core.config import settings
 
 # Configure logging
@@ -18,10 +18,12 @@ logger = logging.getLogger(__name__)
 mcp = FastMCP(
     name="handbrake-mcp",
     version=__version__,
+    instructions=INSTRUCTIONS,
 )
 
 # Import MCP tools modules first
 import handbrake_mcp.tools.agentic_workflow
+import handbrake_mcp.tools.ffmpeg_tools
 import handbrake_mcp.tools.handbrake_tools
 import handbrake_mcp.tools.help_tools
 import handbrake_mcp.tools.scan_tools
@@ -42,6 +44,7 @@ handbrake_mcp.tools.handbrake_tools.register_pending_tools()
 handbrake_mcp.tools.help_tools.register_pending_tools()
 handbrake_mcp.tools.status_tools.register_pending_tools()
 handbrake_mcp.tools.scan_tools.register_pending_tools()
+handbrake_mcp.tools.ffmpeg_tools.register(mcp)
 
 # Bundled skills as skill:// resources
 register_skill_resources(mcp)
