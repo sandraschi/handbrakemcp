@@ -1,5 +1,37 @@
 # BUILD_LOG.md - handbrake-mcp NSIS Build Records
 
+## Build 2026-12-26 (v1.3.0)
+
+**Status:** Built and smoke-tested. Artifacts: `dist/handbrake-mcp-1.3.0-setup.exe`
+(29.6 MB, sha256 prefix `e74e02dd7f4e`), `dist/handbrake-mcp-1.3.0.mcpb` (92 KB),
+`dist/install.ps1`. Adds ffmpeg tools, the Edit page and the new overview.
+
+### Pre-build audit (A-J)
+`native/src`, `run_server.py`, hooks and CSP unchanged since 1.2.0. Gap found: with
+`console=False` every HandBrakeCLI, ffmpeg and nvidia-smi call opened its own console
+window. They now start with `CREATE_NO_WINDOW` (`core/config.py` `NO_WINDOW`).
+Known deviation from F: `backend.rs` still looks for a flat backend exe before
+`resources/`. No released installer ever put one there; reverse the order at the next
+change to `native/src`.
+
+### Failures and fixes
+1. CUA run 1: `Install NSIS` failed with WinError 2. Pass `--installer` a full Windows path.
+2. CUA run 2: 11/12, blank window on the Edit page. The Status page cached `{jobs: [...]}`
+   under the query key where Edit and Overview expect a list, so visiting Status first
+   crashed them. Status now uses the shared `fetchJobs`. All 90 page-to-page routes
+   checked in the browser, then rebuilt.
+3. `.mcpb` pack: refused `.bak` files in `mcpb/`; then the clean launch failed under
+   PowerShell 7.6 because the packer set `MCP_PORT` to an empty string instead of
+   removing it (fixed in the shared packer).
+4. Installer size back from 36.7 to 29.6 MB: Pillow and the other CUA-only packages are
+   in the spec `excludes` now.
+
+### Verification
+- `.mcpb`, clean unpack, no repo venv: `STDIO OK handbrake-mcp 1.3.0, 18 tools`.
+- Frozen backend: `/health` ok, `handbrake-expert` skill present, stdio `1.3.0, 19 tools`.
+- CUA v18 on the shipped installer: 12/12, 10 pages, 225 backend requests, clean
+  uninstall. A window watcher saw no console window while the app ran.
+
 ## Build 2026-12-21 (v1.2.1)
 
 **Status:** Built and smoke-tested. Artifacts: `dist/handbrake-mcp-1.2.1-setup.exe`
