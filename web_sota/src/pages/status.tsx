@@ -4,6 +4,7 @@ import { cn } from "@/common/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { API_BASE } from "@/lib/api";
+import { fetchJobs } from "@/lib/media";
 
 export function Status() {
   const { data, isLoading } = useQuery({
@@ -15,17 +16,13 @@ export function Status() {
     refetchInterval: 2000,
   });
 
-  const { data: jobsData } = useQuery({
+  const { data: jobs = [] } = useQuery({
     queryKey: ["jobs"],
-    queryFn: async () => {
-      const resp = await fetch(`${API_BASE}/api/jobs`);
-      return resp.json();
-    },
+    queryFn: fetchJobs,
     refetchInterval: 1000, // Faster updates for jobs
   });
 
   const system = data?.system || {};
-  const jobs = jobsData?.jobs || [];
 
   return (
     <div className="space-y-6">
@@ -118,7 +115,7 @@ export function Status() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {jobs.map((job: any) => (
+              {jobs.map((job) => (
                 <div
                   key={job.job_id}
                   className="rounded-lg border border-slate-800 bg-slate-900/30 p-4 space-y-2"
