@@ -9,7 +9,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from handbrake_mcp.core.config import settings
+from handbrake_mcp.core.config import NO_WINDOW, settings
 from handbrake_mcp.services.cli_options import option_error, supports_no_stdin
 from handbrake_mcp.services.scan import parse_scan
 
@@ -485,6 +485,7 @@ class HandBrakeService:
                 stdin=asyncio.subprocess.DEVNULL,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
+                creationflags=NO_WINDOW,
             )
 
             job.process = process
@@ -580,6 +581,7 @@ class HandBrakeService:
             stdin=asyncio.subprocess.DEVNULL,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
+            creationflags=NO_WINDOW,
         )
 
         stdout, stderr = await process.communicate()

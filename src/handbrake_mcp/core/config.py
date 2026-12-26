@@ -1,9 +1,13 @@
 import json
+import subprocess
 from pathlib import Path
 from typing import Annotated
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+# The installed app has no console, so every console child would open its own window.
+NO_WINDOW: int = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
 class Settings(BaseSettings):

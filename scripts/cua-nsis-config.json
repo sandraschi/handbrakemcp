@@ -17,6 +17,7 @@
   "nav_must_include": [
     "Overview",
     "Transcode",
+    "Edit",
     "Chat"
   ]
 }

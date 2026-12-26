@@ -33,7 +33,7 @@ import handbrake_mcp.tools.status_tools
 from handbrake_mcp import INSTRUCTIONS, __version__
 from handbrake_mcp.chat_routes import register_skill_resources
 from handbrake_mcp.chat_routes import router as chat_router
-from handbrake_mcp.core.config import settings
+from handbrake_mcp.core.config import NO_WINDOW, settings
 from handbrake_mcp.ffmpeg_routes import router as ffmpeg_router
 from handbrake_mcp.request_log import record_request
 from handbrake_mcp.request_log import router as request_log_router
@@ -311,7 +311,7 @@ async def health():
         # Run nvidia-smi to get temp and utilization
         # Using -L first to check if GPU exists to avoid errors on non-NVIDIA systems
         res_list = await asyncio.to_thread(
-            subprocess.run, ["nvidia-smi", "-L"], capture_output=True, text=True, check=False
+            subprocess.run, ["nvidia-smi", "-L"], capture_output=True, text=True, check=False, creationflags=NO_WINDOW
         )
         if res_list.returncode == 0:
             gpu_model = res_list.stdout.strip().split("\n")[0]
@@ -322,6 +322,7 @@ async def health():
                 capture_output=True,
                 text=True,
                 check=False,
+                creationflags=NO_WINDOW,
             )
             if res.returncode == 0:
                 parts = res.stdout.strip().split(",")

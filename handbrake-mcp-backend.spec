@@ -34,6 +34,8 @@ a = Analysis(
     excludes=[
         'tkinter', 'setuptools', 'pip', 'wheel', 'test', 'tests',
         'unittest', '_distutils_hack',
+        # Dev-only (CUA smoke test); PIL alone added 7 MB to the 1.2.1 installer.
+        'PIL', 'pywinauto', 'pytesseract', 'comtypes',
     ],
     noarchive=True,
 )

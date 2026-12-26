@@ -18,7 +18,7 @@ from typing import Any
 
 import psutil
 
-from handbrake_mcp.core.config import settings
+from handbrake_mcp.core.config import NO_WINDOW, settings
 from handbrake_mcp.services.ffmpeg_commands import (
     LOUDNORM_MEASURED,
     SAFE_INPUT,
@@ -141,6 +141,7 @@ class FfmpegService:
             stdin=asyncio.subprocess.DEVNULL,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
+            creationflags=NO_WINDOW,
         )
         try:
             out, err = await asyncio.wait_for(proc.communicate(), timeout=60)
@@ -283,6 +284,7 @@ class FfmpegService:
             stdin=asyncio.subprocess.DEVNULL,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
+            creationflags=NO_WINDOW,
         )
         job.process = proc
         if job.status == "cancelled":  # cancelled while the process was starting

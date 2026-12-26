@@ -20,11 +20,11 @@
 
 A **production-ready**, **FastMCP 3.4-compliant** server for professional video transcoding using HandBrakeCLI. Features an **Industrial SOTA Dashboard (v13.1)**, enterprise-grade CI/CD, and robust 127.0.0.1 networking for maximum stability.
 
-## Download (1.2.1)
+## Download (1.3.0)
 
 From [Releases](https://github.com/sandraschi/handbrakemcp/releases/latest):
 
-- **Windows desktop app**: `handbrake-mcp-1.2.1-setup.exe`. Dashboard, chat and the MCP
+- **Windows desktop app**: `handbrake-mcp-1.3.0-setup.exe`. Dashboard, chat and the MCP
   backend in one per-user install. The installer is **not code-signed**: Windows
   SmartScreen shows a warning, choose *More info* > *Run anyway*. The installed app
   serves on `127.0.0.1:11274`, so it runs beside a dev checkout on 10875.
@@ -32,14 +32,14 @@ From [Releases](https://github.com/sandraschi/handbrakemcp/releases/latest):
   ```powershell
   irm https://github.com/sandraschi/handbrakemcp/releases/latest/download/install.ps1 | iex
   ```
-  or open `handbrake-mcp-1.2.1.mcpb`. Quit Claude Desktop from the tray and restart it afterwards.
+  or open `handbrake-mcp-1.3.0.mcpb`. Quit Claude Desktop from the tray and restart it afterwards.
 - **Any other MCP client** (Cursor, VS Code, Claude Code): see
   [Claude Desktop Integration](#3-claude-desktop-integration) for the `uv` stdio config.
 
 Every option needs **HandBrakeCLI**, which is a separate install from the HandBrake GUI
 (see [Installing HandBrakeCLI](#installing-handbrakecli)).
 
-### ffmpeg edits (on `main`, not in 1.2.1)
+### ffmpeg edits
 
 HandBrake changes how a video is encoded. `ffmpeg_ops` does the jobs around it, most of
 them in seconds and without quality loss: trim, join, change container (MKV to MP4),
@@ -70,6 +70,14 @@ server knows the 1.12 option set:
 `HandBrakeCLI`. When the winget package `HandBrake.HandBrake.CLI` reaches 1.12, run
 `winget upgrade HandBrake.HandBrake.CLI`. Until then, everything except the 1.12 filters works on 1.11.
 
+### What's new in 1.3.0
+
+- `ffmpeg_ops` and `ffmpeg_probe`: ten ffmpeg jobs around the encode, most of them without
+  re-encoding. See [ffmpeg edits](#ffmpeg-edits).
+- Dashboard: an **Edit** page, a new overview that starts from a file you choose, a job list
+  with cancel buttons, and a layout that works on a phone.
+- The two agentic tools work again, and the installed app no longer opens console windows.
+
 ### What's new in 1.2.1
 
 - The Claude Desktop extension starts again: 1.2.0's `.mcpb` crashed at startup on its
@@ -91,7 +99,7 @@ server knows the 1.12 option set:
 
 ## Quick Start
 
-Use the [Download](#download-120) above. To run from source instead (the `just`
+Use the [Download](#download-130) above. To run from source instead (the `just`
 dashboard, `just bootstrap`, `just serve`), see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#from-source).
 
 ### Manual Setup
@@ -150,7 +158,7 @@ If you don't have `just` installed:
 
 - **Python 3.12+** - Required for core functionality
 - **HandBrakeCLI** - Professional video transcoding engine
-- **(Optional) ffmpeg** - For the [ffmpeg edits](#ffmpeg-edits-on-main-not-in-121)
+- **(Optional) ffmpeg** - For the [ffmpeg edits](#ffmpeg-edits)
 - **Git** - For cloning the repository
 - **(Optional) MCPB CLI** - For packaging distribution bundles
 - **(Optional) Docker** - For containerized deployment

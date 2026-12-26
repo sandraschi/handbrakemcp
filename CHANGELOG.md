@@ -1,5 +1,8 @@
 
-## [Unreleased]
+## [1.3.0] - 2026-12-26
+
+ffmpeg joins HandBrake: cut, join, convert containers and handle audio and subtitles,
+from an AI client or the new Edit page.
 
 ### Added
 - **`ffmpeg_ops`**: the jobs HandBrake does not do, most of them without re-encoding:
@@ -24,6 +27,8 @@
   installed app (11274) they stayed empty.
 - The top bar said "System Online" even when the backend was down.
 - `search_tools` ranks tools whose description matches above mere docstring mentions.
+- The installed app opened a console window for every HandBrakeCLI, ffmpeg and nvidia-smi
+  call. They now run hidden.
 - Phone width: the sidebar starts as an icon rail and opens over the page.
 
 ## [1.2.1] - 2026-12-21
