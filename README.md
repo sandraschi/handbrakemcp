@@ -39,6 +39,22 @@ From [Releases](https://github.com/sandraschi/handbrakemcp/releases/latest):
 Every option needs **HandBrakeCLI**, which is a separate install from the HandBrake GUI
 (see [Installing HandBrakeCLI](#installing-handbrakecli)).
 
+### ffmpeg edits (on `main`, not in 1.2.1)
+
+HandBrake changes how a video is encoded. `ffmpeg_ops` does the jobs around it, most of
+them in seconds and without quality loss: trim, join, change container (MKV to MP4),
+extract or even out audio, extract or add subtitles, still image, contact sheet, GIF.
+`ffmpeg_probe` shows what is in any media file. In the dashboard, use the **Edit** page.
+
+ffmpeg is a separate, optional install:
+
+```powershell
+winget install -e --id Gyan.FFmpeg
+```
+
+On macOS `brew install ffmpeg`, on Debian/Ubuntu `sudo apt install ffmpeg`. If it is not
+on PATH, set `FFMPEG_PATH`.
+
 ### HandBrake 1.12
 
 HandBrake 1.12.0 (2026-12-20) fixes a set of memory-safety bugs and adds filters. This
@@ -111,6 +127,7 @@ If you don't have `just` installed:
 
 ###  **MCP Tool Surface (FastMCP 3.4)**
 - ** 7 Core Tools**: `transcode_video`, `batch_transcode`, `get_job_status`, `cancel_job`, `get_presets`, `scan_media`, `get_provider_status`
+- ** 2 ffmpeg Tools**: `ffmpeg_ops` (ten operations), `ffmpeg_probe`
 - ** 5 Help Tools**: `help`, `multilevel_help`, `advanced_help`, `tool_categories`, `search_tools`
 - ** 2 Status Tools**: `system_status`, `show_status_card` (Prefab card)
 - ** 2 Agentic Tools**: `handbrake_agentic_workflow`, `handbrake_optimize_library` (need a client that supports sampling)
@@ -133,6 +150,7 @@ If you don't have `just` installed:
 
 - **Python 3.12+** - Required for core functionality
 - **HandBrakeCLI** - Professional video transcoding engine
+- **(Optional) ffmpeg** - For the [ffmpeg edits](#ffmpeg-edits-on-main-not-in-121)
 - **Git** - For cloning the repository
 - **(Optional) MCPB CLI** - For packaging distribution bundles
 - **(Optional) Docker** - For containerized deployment

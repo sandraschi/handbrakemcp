@@ -33,6 +33,7 @@
       "env": {
         "PYTHONPATH": "${__dirname}/src",
         "HBB_PATH": "${user_config.handbrake_path}",
+        "FFMPEG_PATH": "${user_config.ffmpeg_path}",
         "DEFAULT_PRESET": "${user_config.default_preset}",
         "LOG_LEVEL": "${user_config.log_level}",
         "WATCH_FOLDERS": "${user_config.watch_folders}",
@@ -59,6 +60,13 @@
       "description": "Path to HandBrakeCLI executable. Auto-detected if not specified.",
       "required": false,
       "default": "HandBrakeCLI"
+    },
+    "ffmpeg_path": {
+      "type": "file",
+      "title": "ffmpeg Executable",
+      "description": "Path to ffmpeg, for trim, join, remux, audio, subtitles and GIF. Optional; auto-detected if not specified.",
+      "required": false,
+      "default": "ffmpeg"
     },
     "default_preset": {
       "type": "string",
@@ -187,6 +195,14 @@
     {
       "name": "scan_media",
       "description": "Inspect a source: codec, resolution, fps, HDR, audio and subtitle tracks"
+    },
+    {
+      "name": "ffmpeg_probe",
+      "description": "Read container, duration and all tracks of any media file"
+    },
+    {
+      "name": "ffmpeg_ops",
+      "description": "Trim, join, remux, extract or normalise audio, extract or add subtitles, frame, contact sheet, GIF"
     },
     {
       "name": "get_provider_status",

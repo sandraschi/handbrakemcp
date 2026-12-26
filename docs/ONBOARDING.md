@@ -5,8 +5,8 @@
 handbrake-mcp gives AI agents (and you, via the dashboard) a safe control plane
 for **video transcoding with HandBrakeCLI**: queue single files, batch whole
 folders, watch folders for new arrivals, and track progress with ETA. It is a
-bridge to the HandBrake engine — **not** a video player, not an editor, and it
-does not ship the encoder itself. Without HandBrakeCLI installed, the bridge
+bridge to the HandBrake engine - **not** a video player or a timeline editor
+(simple cuts and joins go through ffmpeg), and it does not ship the encoder itself. Without HandBrakeCLI installed, the bridge
 stands but every transcode fails: that one install is the whole onboarding.
 
 ## Cost and accounts (money / CC)
@@ -30,8 +30,11 @@ stands but every transcode fails: that one install is the whole onboarding.
 - Optional but recommended: an **NVIDIA GPU + current drivers** for
   hardware-accelerated presets (`nvidia-smi` on PATH proves it). CPU encoding
   works everywhere, just slower.
-- `ffmpeg` — only needed if you run the integration tests (it fabricates the
-  test video). Not needed for real use.
+- `ffmpeg` (optional) for trim, join, container change, audio, subtitles, stills
+  and GIF: `winget install -e --id Gyan.FFmpeg`, `brew install ffmpeg` or
+  `sudo apt install ffmpeg`. Without it transcoding still works; only
+  `ffmpeg_ops`, `ffmpeg_probe` and the Edit page do not, and the dashboard says so.
+  The integration tests also need it.
 
 ## First-timer setup steps
 

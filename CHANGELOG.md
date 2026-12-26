@@ -1,4 +1,30 @@
 
+## [Unreleased]
+
+### Added
+- **`ffmpeg_ops`**: the jobs HandBrake does not do, most of them without re-encoding:
+  `trim`, `join`, `remux`, `extract_audio`, `normalize_audio`, `extract_subtitles`,
+  `add_subtitles`, `frame`, `contact_sheet` and `gif`. Existing files are only replaced
+  with `overwrite=true`, the source never; a failed or cancelled job leaves no partial
+  file. `dry_run=true` returns the command. Raw ffmpeg arguments are not accepted.
+- **`ffmpeg_probe`**: container, duration and all tracks of any media file.
+- `get_job_status`, `cancel_job` and the job list cover both engines.
+- Dashboard: **Edit** page for all ten operations, and a new overview where you choose a
+  file, see what is in it and start from there. Jobs can be cancelled from the list.
+- `POST /api/ffmpeg/probe`, `POST /api/ffmpeg/run`, `POST /api/jobs/{job_id}/cancel`, and an
+  `ffmpeg` block in `/health`.
+- `FFMPEG_PATH` setting. ffmpeg is a separate, optional install; without it only the two
+  ffmpeg tools and the Edit page are unavailable.
+
+### Fixed
+- `handbrake_agentic_workflow` and `handbrake_optimize_library` failed on every call: they
+  used a `ctx.sample` signature FastMCP 3 does not have. Their prompts also named tools
+  that do not exist.
+- The Status and Tools pages and the log panel always asked port 10875, so in the
+  installed app (11274) they stayed empty.
+- The top bar said "System Online" even when the backend was down.
+- `search_tools` ranks tools whose description matches above mere docstring mentions.
+
 ## [1.2.1] - 2026-12-21
 
 Fixes the Claude Desktop extension, which did not start in 1.2.0.
