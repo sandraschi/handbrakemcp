@@ -1,6 +1,6 @@
 [package]
 name = "handbrake-mcp-native"
-version = "1.2.1"
+version = "1.3.0"
 description = "Tauri desktop shell for HandBrake MCP"
 edition = "2021"
 

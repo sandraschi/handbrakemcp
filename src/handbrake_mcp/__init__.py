@@ -2,7 +2,7 @@
 
 # Single source of the server version: pyproject.toml, manifest.json,
 # mcpb/manifest.json and native/ must match (tests/test_version.py checks).
-__version__ = "1.2.1"
+__version__ = "1.3.0"
 
 # Sent to MCP clients by both entry points (server.py and stdio_main.py).
 INSTRUCTIONS = """Video transcoding with HandBrakeCLI, and editing with ffmpeg.
